@@ -135,7 +135,7 @@ def pilihan_model():
     return hasil
 
 
-@st.cache_resource
+@st.cache_resource(max_entries=3)   # paling banyak 3 model di memori agar server gratis tidak kehabisan RAM
 def load_system(scenario, arch, tag):
     d = run_dir(scenario, arch, tag)
     device = torch.device("cuda" if torch.cuda.is_available() and torch.cuda.device_count() > 0 else "cpu")

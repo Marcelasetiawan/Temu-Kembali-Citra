@@ -13,11 +13,28 @@ data pneumonia/
 data/cache/
 
 # Bobot model dan galeri embedding semua percobaan (±775 MB);
-# hanya proposed model (DenseNet121 Skenario 2, seed 7) yang disertakan
+# yang disertakan hanya 9 run yang dipakai aplikasi: untuk tiap model x skenario, seed dengan
+# macro F1 validasi tertinggi (±210 MB). Proposed model: DenseNet121 Skenario 2, seed 7.
 outputs/runs/**/best.pt
 outputs/runs/**/gallery.npz
+!outputs/runs/s1_original__mobilenet_v2__seed123/best.pt
+!outputs/runs/s1_original__mobilenet_v2__seed123/gallery.npz
+!outputs/runs/s1_original__efficientnet_b0__seed123/best.pt
+!outputs/runs/s1_original__efficientnet_b0__seed123/gallery.npz
+!outputs/runs/s1_original__densenet121__seed7/best.pt
+!outputs/runs/s1_original__densenet121__seed7/gallery.npz
+!outputs/runs/s2_augment__mobilenet_v2/best.pt
+!outputs/runs/s2_augment__mobilenet_v2/gallery.npz
+!outputs/runs/s2_augment__efficientnet_b0/best.pt
+!outputs/runs/s2_augment__efficientnet_b0/gallery.npz
 !outputs/runs/s2_augment__densenet121__seed7/best.pt
 !outputs/runs/s2_augment__densenet121__seed7/gallery.npz
+!outputs/runs/s3_clahe_augment__mobilenet_v2/best.pt
+!outputs/runs/s3_clahe_augment__mobilenet_v2/gallery.npz
+!outputs/runs/s3_clahe_augment__efficientnet_b0__seed123/best.pt
+!outputs/runs/s3_clahe_augment__efficientnet_b0__seed123/gallery.npz
+!outputs/runs/s3_clahe_augment__densenet121__seed123/best.pt
+!outputs/runs/s3_clahe_augment__densenet121__seed123/gallery.npz
 
 # Log proses
 *.log
