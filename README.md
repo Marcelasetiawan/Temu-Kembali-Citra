@@ -1,129 +1,449 @@
-# Temu Kembali Citra X-Ray Dada Berbasis Konten untuk Pneumonia Bakteri dan Virus pada Anak
+# Temu Kembali Citra X-Ray Dada Anak untuk Pendukung Diagnosis Pneumonia Bakteri dan Virus
+
+**Content-Based Image Retrieval (CBIR) dengan fine-tuning CNN dan relevance feedback Rocchio**
 
 Final project mata kuliah Temu Kembali Citra, Informatika, Universitas Muhammadiyah Malang (2026).
 
-Sistem ini mencari X-ray dada anak yang paling mirip dengan X-ray yang diunggah, dari basis data kasus yang sudah
-diketahui diagnosisnya: **normal, pneumonia bakteri, atau pneumonia virus**. Tujuannya membantu dokter
-membandingkan kasus, bukan menggantikan diagnosis.
+🔗 **Coba aplikasinya:** <https://temukembalicitra.streamlit.app>
 
-- **Fine-tuning CNN**: MobileNetV2, EfficientNet-B0, dan DenseNet121 (pretrained ImageNet) dilatih ulang pada X-ray;
-  keluaran Global Average Pooling dipakai sebagai vektor fitur (embedding).
-- **Pencarian**: cosine similarity antara embedding kueri dan galeri, ditampilkan 10 hasil teratas.
-- **Relevance feedback (Rocchio)**: pengguna menandai hasil yang relevan, kueri diperbarui
-  (α = 1,0; β = 0,75; γ = 0,25), lalu pencarian diulang.
+Sistem ini menerima satu X-ray dada anak, lalu mencari X-ray lama yang **paling mirip** dari arsip kasus yang sudah
+diketahui diagnosisnya: **normal, pneumonia bakteri, atau pneumonia virus**. Hasilnya bisa dipakai tenaga kesehatan
+sebagai pembanding kasus. Pengguna juga bisa menandai hasil yang cocok, lalu sistem memperbaiki pencariannya
+(*relevance feedback*).
 
-## Hasil utama
+> ⚠️ Sistem ini adalah alat bantu pembanding kasus untuk penelitian dan pembelajaran, **bukan** pengganti diagnosis
+> dokter.
 
-Data uji per pasien, rata-rata 3 seed. Proposed model: **DenseNet121 + augmentasi (Skenario 2)**.
+![Dashboard](docs/tampilan/01_dashboard.jpg)
+
+---
+
+## Daftar isi
+
+1. [Cara kerja singkat](#1-cara-kerja-singkat)
+2. [Hasil utama](#2-hasil-utama)
+3. [Mencoba aplikasi tanpa instalasi](#3-mencoba-aplikasi-tanpa-instalasi)
+4. [Isi dashboard per menu](#4-isi-dashboard-per-menu)
+5. [Struktur folder](#5-struktur-folder)
+6. [Menjalankan dashboard di komputer sendiri](#6-menjalankan-dashboard-di-komputer-sendiri)
+7. [Mengulang penelitian dari awal](#7-mengulang-penelitian-dari-awal)
+8. [Detail metode](#8-detail-metode)
+9. [Batasan](#9-batasan)
+10. [Referensi dan lisensi data](#10-referensi-dan-lisensi-data)
+
+---
+
+## 1. Cara kerja singkat
+
+```mermaid
+flowchart LR
+    A[X-ray dada anak] --> B[Pra-proses<br/>abu-abu 256x256 → 224x224<br/>CLAHE untuk Skenario 3]
+    B --> C[CNN hasil fine-tuning<br/>MobileNetV2 / EfficientNet-B0 / DenseNet121]
+    C --> D[Embedding<br/>keluaran Global Average Pooling]
+    D --> E[Cosine similarity<br/>dengan 4.030 X-ray arsip]
+    E --> F[10 kasus termirip<br/>+ diagnosisnya]
+    F -->|pengguna menandai yang cocok| G[Rocchio<br/>perbarui kueri]
+    G --> E
+```
+
+| Tahap | Penjelasan |
+|---|---|
+| **Fine-tuning CNN** | Tiga CNN *pretrained* ImageNet dilatih ulang pada X-ray untuk klasifikasi 3 kelas. Setelah dilatih, keluaran *Global Average Pooling* dipakai sebagai vektor ciri (*embedding*) gambar. |
+| **Arsip pencarian** | Embedding 4.030 X-ray data latih disimpan di `gallery.npz` beserta diagnosisnya. |
+| **Pencarian** | Embedding X-ray kueri dibandingkan dengan seluruh arsip memakai *cosine similarity*; hasil diurutkan dari yang paling mirip. |
+| **Relevance feedback** | Pengguna mencentang hasil yang cocok. Kueri diperbarui dengan rumus Rocchio `q' = α·q + β·rata-rata(cocok) − γ·rata-rata(tidak cocok)` (α = 1; β = 0,75; γ = 0,25), lalu pencarian diulang. |
+
+## 2. Hasil utama
+
+Diuji pada 915 X-ray data uji yang dibagi **per pasien**; nilai adalah rata-rata 3 kali pelatihan (seed 42, 7, 123).
+Model terbaik dipilih berdasarkan *macro F1* data **validasi**: **DenseNet121 + augmentasi (Skenario 2)**.
 
 | Ukuran | Hasil |
 |---|---|
-| Macro F1 (3 kelas) | 81,2 ± 0,9% |
+| Akurasi 3 kelas | 80,9% |
+| Macro F1 3 kelas | 81,2 ± 0,9% |
 | mAP temu kembali | 81,7 ± 2,1% (fitur pretrained tanpa fine-tuning: 52,5%) |
 | P@10 tanpa → dengan 2 putaran relevance feedback | 80,3% → 88,1% |
 | mAP tanpa → dengan 2 putaran relevance feedback | 81,7% → 85,7% |
-| Normal vs pneumonia (dibandingkan Saranya & Chinnadurai, 2025) | presisi 98,7%, recall 97,7%, F1 98,2% |
+| Normal vs pneumonia (pembanding Saranya & Chinnadurai, 2025) | presisi 98,7%, recall 97,7%, F1 98,2% |
 
-Rincian per skenario dan per kelas ada di `outputs/summary_overall.csv`, `outputs/summary_per_class.csv`, dan
-`outputs/extra/`.
+Hasil semua kombinasi (macro F1 uji, rata-rata 3 seed):
 
-## Struktur folder
+| Model | Skenario 1 (Original) | Skenario 2 (Augmentasi) | Skenario 3 (CLAHE + Augmentasi) |
+|---|---|---|---|
+| MobileNetV2 | 80,4% | 80,3% | 80,2% |
+| EfficientNet-B0 | 79,4% | 80,1% | 80,9% |
+| DenseNet121 | 79,8% | **81,2%** | 79,5% |
+
+Rincian lengkap ada di `outputs/summary_overall.csv`, `outputs/summary_per_class.csv`, dan folder `outputs/extra/`.
+
+## 3. Mencoba aplikasi tanpa instalasi
+
+1. Buka <https://temukembalicitra.streamlit.app>. Jika aplikasi lama tidak dibuka, server "tidur" dan butuh
+   1–3 menit untuk menyala lagi; klik tombol **"Yes, get this app back up!"** bila muncul.
+2. Unduh contoh X-ray dari folder [`contoh_foto_uji/`](contoh_foto_uji/). Isinya 15 X-ray data uji (5 normal,
+   5 pneumonia bakteri, 5 pneumonia virus) yang **tidak ada** di arsip pencarian:
+
+   | Kelas | File |
+   |---|---|
+   | Normal | `normal_1.jpeg` … `normal_5.jpeg` |
+   | Pneumonia bakteri | `bakteri_1.jpeg` … `bakteri_5.jpeg` |
+   | Pneumonia virus | `virus_1.jpeg` … `virus_5.jpeg` |
+
+3. Unggah satu foto di menu **Cari kasus mirip**, atau beberapa foto sekaligus di menu **Uji banyak foto**.
+   Aplikasi juga sudah menyediakan 12 contoh data uji bawaan, jadi bisa dicoba tanpa mengunggah apa pun.
+
+## 4. Isi dashboard per menu
+
+Menu ada di samping kiri dan dikelompokkan menjadi **Utama, Pengujian, Model, Data,** dan **Bantuan**. Setiap kelompok
+bisa dilipat lewat tanda panah di samping namanya. Di bagian atas setiap halaman ada kotak merah
+**"Cara memakai halaman ini"** yang berisi petunjuk singkat. Kotak **Model aktif** di bawah menu menunjukkan model
+yang sedang dipakai.
+
+### 4.1 Utama › Dashboard
+
+Ringkasan seluruh sistem dalam satu halaman.
+
+- **8 kartu angka**: total X-ray (5.824), jumlah per kelas, ukuran arsip pencarian (4.030), jumlah model yang dilatih
+  (27 = 3 CNN × 3 skenario × 3 seed), model terbaik, dan macro F1 uji model terbaik.
+- **Pembagian data**: diagram donat latih/validasi/uji beserta jumlah pasien.
+- **Peringkat 9 model**: macro F1 uji setiap kombinasi model × skenario, diurutkan dari yang tertinggi.
+- **Cara kerja sistem**: 5 langkah dari input X-ray sampai umpan balik.
+- **Model yang digunakan**: ringkasan 3 CNN (jumlah parameter, panjang embedding, hasil terbaik).
+- **Macro F1 uji per skenario** dan **kinerja per kelas model terbaik** (F1 tiap kelas, jumlah prediksi benar, jumlah
+  bakteri ↔ virus yang tertukar).
+
+### 4.2 Pengujian › Cari kasus mirip
+
+Halaman utama untuk mencari kasus mirip dari **satu** X-ray.
+
+![Cari kasus mirip](docs/tampilan/02_cari_kasus_mirip.jpg)
+
+| Bagian | Fungsi |
+|---|---|
+| **1 · X-ray** | Pilih **Pilih contoh foto** (12 X-ray data uji, diagnosis aslinya ikut ditampilkan) atau **Unggah file sendiri** (JPG/JPEG/PNG, X-ray dada anak tampak depan). |
+| **Model** | Pilih model CNN dan skenario. Bawaan: DenseNet121 Skenario 2 ⭐. Kesembilan kombinasi bisa dipilih; mengganti model memulai pencarian baru. |
+| **Pengaturan** | Jumlah foto yang ditampilkan (5–20) dan bobot Rocchio α, β, γ. Sebaiknya biarkan nilai bawaan. |
+| **2 · Perkiraan sistem** | X-ray setelah pra-proses, persentase keyakinan model untuk tiap kelas, dan berapa dari kasus termirip yang diagnosisnya sama. |
+| **3 · Kasus paling mirip** | Foto dari arsip, urut dari yang paling mirip, lengkap dengan diagnosis dan nilai kemiripan (mendekati 1 = sangat mirip). |
+| **Cocok ✓** | Centang foto yang menurut Anda sesuai. Foto yang tidak dicentang dianggap tidak cocok. |
+| **Cari ulang dengan umpan balik** | Menjalankan Rocchio lalu mencari ulang. Bisa diulang beberapa putaran; jumlah putaran tampil di judul kotak 3. |
+| **Kembali ke pencarian awal** | Menghapus semua umpan balik. |
+
+### 4.3 Pengujian › Uji banyak foto
+
+Memeriksa **beberapa** X-ray sekaligus dan mengunduh hasilnya.
+
+![Uji banyak foto](docs/tampilan/03_uji_banyak_foto.jpg)
+
+1. Pilih **12 contoh data uji** atau **Unggah beberapa file** (maksimal 30 X-ray; tahan Ctrl untuk memilih banyak file).
+2. Pilih model bila perlu, lalu klik **Proses**.
+3. Tabel hasil berisi untuk setiap foto: gambar kecil, nama file, **perkiraan sistem** dan keyakinannya,
+   **diagnosis mayoritas dari 10 kasus termirip**, dan **kemiripan tertinggi**. Untuk contoh data uji ada juga
+   **diagnosis asli** dan kolom **sesuai?** (✓/✗).
+4. Kotak di atas tabel merangkum jumlah perkiraan per kelas dan jumlah tebakan yang sesuai.
+5. Klik **Unduh hasil (CSV)** untuk menyimpan tabel.
+
+### 4.4 Model › Model yang dipakai
+
+Penjelasan tiga CNN dan cara melatihnya.
+
+![Model yang dipakai](docs/tampilan/04_model_yang_dipakai.jpg)
+
+- **Kartu model**: MobileNetV2 (2,2 juta parameter, embedding 1.280), EfficientNet-B0 (4,0 juta, 1.280), DenseNet121
+  (7,0 juta, 1.024).
+- **Skenario eksperimen**: perbedaan Skenario 1 (original), 2 (augmentasi), dan 3 (CLAHE + augmentasi).
+- **Konfigurasi pelatihan**: optimizer, learning rate, batch, epoch, early stopping, bobot kelas, perangkat.
+- **Tab per model**: penjelasan singkat arsitektur dan tabel hasil di ketiga skenario (akurasi, macro F1 ± simpangan
+  baku, F1 validasi, P@10, mAP).
+
+### 4.5 Model › Performa model
+
+Perbandingan kinerja 9 model secara rinci.
+
+![Performa model](docs/tampilan/05_performa_model.jpg)
+
+- **Kotak atas**: ringkasan model terbaik (akurasi, macro F1, F1 validasi, mAP, P@10).
+- **Pilihan metrik**: Macro F1, Akurasi, Macro AUC, P@10, mAP, atau F1 validasi. Grafik batang menampilkan 9 model;
+  garis tipis = ± simpangan baku 3 seed.
+- **Tabel peringkat**: semua metrik, diurutkan berdasarkan F1 validasi (aturan pemilihan model terbaik).
+- **Detail model**: pilih model dan skenario untuk melihat **confusion matrix**, presisi/recall/F1 per kelas, dan
+  **kurva pelatihan** (loss serta akurasi/F1 validasi per epoch, dengan garis epoch terbaik).
+
+### 4.6 Model › Perbandingan skenario
+
+Pengaruh augmentasi dan CLAHE, serta eksperimen pendukung.
+
+![Perbandingan skenario](docs/tampilan/06_perbandingan_skenario.jpg)
+
+- **Kartu atas**: rata-rata perubahan macro F1 karena augmentasi (S1 → S2) dan CLAHE (S2 → S3).
+- **Grafik titik** macro F1 per skenario dan **tabel selisih** per model, beserta kesimpulannya.
+- **Contoh efek CLAHE** pada X-ray normal, bakteri, dan virus.
+- **4 tab eksperimen tambahan**:
+  - *Pretrained vs fine-tuning*: fitur ImageNet tanpa fine-tuning hanya mencapai mAP 52–54%.
+  - *Pembagian per pasien vs acak*: efek kebocoran data bila satu pasien muncul di data latih dan uji.
+  - *Dua kelas (normal vs pneumonia)*: pembanding dengan Saranya & Chinnadurai (2025).
+  - *Protokol Benmalek dkk.*: hasil saat protokol Benmalek dkk. (2025) dijalankan ulang.
+
+### 4.7 Model › Umpan balik
+
+Hasil evaluasi relevance feedback Rocchio.
+
+![Umpan balik](docs/tampilan/07_umpan_balik.jpg)
+
+- **Kartu atas**: P@10, mAP, dan mAP kelas virus sebelum dan sesudah 2 putaran umpan balik.
+- **Grafik per putaran**: perbandingan model hasil fine-tuning dengan fitur pretrained tanpa fine-tuning.
+- **Cara kerja Rocchio**: rumus dan arti α, β, γ.
+- **Contoh hasil temu kembali**: bingkai hijau = diagnosis sama dengan kueri, merah = berbeda.
+
+Pada evaluasi ini penandaan "cocok" disimulasikan: hasil yang diagnosisnya sama dengan kueri dianggap cocok.
+
+### 4.8 Data › Dataset & proses
+
+Ringkasan data dan setiap tahap pengolahan.
+
+![Dataset & proses](docs/tampilan/08_dataset_proses.jpg)
+
+- **Kotak atas**: jumlah X-ray per kelas, jumlah pasien (3.117), dan duplikat yang dihapus (32).
+- **Pembagian data**: grafik dan tabel jumlah per kelas di data latih, validasi, dan uji.
+- **Tahap pengolahan**: 8 langkah dari akuisisi data sampai sistem temu kembali.
+- **Galeri visualisasi** (7 tab): contoh dataset dan distribusi kelas, efek CLAHE, rancangan penelitian, arsitektur
+  3 model, kurva pelatihan, confusion matrix, dan contoh hasil temu kembali.
+
+### 4.9 Bantuan › Panduan penggunaan
+
+![Panduan penggunaan](docs/tampilan/09_panduan.jpg)
+
+Lima tab: **Mulai cepat** (4 langkah mencari kasus mirip), **Langkah per menu**, **Arti angka & istilah**
+(kemiripan, macro F1, P@10, mAP, skenario, seed, Rocchio), **Memilih model** (tabel 9 model), dan
+**Pertanyaan umum & batasan**.
+
+### 4.10 Bantuan › Tentang sistem
+
+Judul penelitian, cara kerja sistem dalam 4 langkah, dan sumber utama (dataset, referensi, model).
+
+![Tentang sistem](docs/tampilan/10_tentang.jpg)
+
+## 5. Struktur folder
 
 ```
-app.py                  aplikasi web Streamlit (pencarian + relevance feedback)
-src/                    kode penelitian (persiapan data, pelatihan, evaluasi, eksperimen pendukung)
-notebook/               versi notebook dari seluruh alur (01–04) beserta keluarannya
-data/splits*.csv        pembagian data per pasien yang dipakai pada eksperimen
-outputs/                hasil eksperimen, gambar, dan model terbaik
-referensi/referensi.bib daftar pustaka (BibTeX)
+├── app.py                     aplikasi dashboard Streamlit
+├── requirements.txt           library untuk dashboard (PyTorch CPU; dipakai Streamlit Cloud)
+├── requirements-gpu.txt       library untuk pelatihan & notebook (PyTorch CUDA 12.4)
+├── .streamlit/config.toml     tema warna dan pengaturan server Streamlit
+├── src/                       kode penelitian (lihat bagian 7)
+├── notebook/                  versi notebook dari seluruh alur (01–04) beserta keluarannya
+├── data/
+│   ├── splits.csv             pembagian data per pasien (latih/validasi/uji) yang dipakai
+│   ├── split_summary.csv      jumlah citra dan pasien per bagian
+│   ├── splits_*.csv           pembagian untuk eksperimen pendukung
+│   └── demo/                  gambar ringan untuk dashboard online (contoh + galeri arsip)
+├── outputs/
+│   ├── runs/<skenario>__<model>[__seedN]/   hasil tiap pelatihan (metrik, kurva, confusion matrix)
+│   ├── extra/                 hasil eksperimen pendukung (3 seed, pretrained, kebocoran, RF, dll.)
+│   ├── figures/               gambar untuk laporan
+│   ├── summary_overall.csv    ringkasan semua model
+│   ├── summary_per_class.csv  ringkasan per kelas
+│   └── best_run.json          model terbaik yang dipakai dashboard
+├── contoh_foto_uji/           15 X-ray untuk mencoba dashboard
+├── docs/tampilan/             tangkapan layar dashboard untuk README ini
+└── referensi/referensi.bib    daftar pustaka (BibTeX)
 ```
 
-Hanya bobot proposed model yang disertakan (`outputs/runs/s2_augment__densenet121__seed7/best.pt`). Bobot 30
-percobaan lain tidak diunggah karena ukurannya besar, tetapi seluruh metriknya tetap ada di folder `outputs/`.
+Isi folder satu run di `outputs/runs/`:
 
-## Cara menjalankan
+| File | Isi |
+|---|---|
+| `best.pt` | bobot model pada epoch terbaik |
+| `gallery.npz` | embedding arsip (data latih), label, dan nama file |
+| `config.json` | pengaturan pelatihan (epoch, lr, bobot kelas, seed, perangkat, waktu) |
+| `metrics.json` | metrik klasifikasi dan temu kembali pada data uji |
+| `history.csv` | loss dan akurasi/F1 per epoch |
+| `per_class.csv`, `confusion_matrix.csv` | metrik per kelas dan confusion matrix |
+| `curves.png`, `confusion_matrix.png` | grafik kurva pelatihan dan confusion matrix |
 
-### 1. Instal library
+Bobot `best.pt` dan `gallery.npz` hanya disertakan untuk **9 run yang dipakai dashboard**: untuk tiap kombinasi
+model × skenario, seed dengan macro F1 validasi tertinggi (±210 MB). Bobot run lain tidak diunggah karena besar,
+tetapi semua metriknya tetap ada di `outputs/`.
 
-Python 3.11. Untuk pelatihan dan notebook dengan GPU NVIDIA (CUDA 12.4):
+## 6. Menjalankan dashboard di komputer sendiri
+
+Cara ini **tidak perlu mengunduh dataset dan tidak perlu GPU**. Semua yang dibutuhkan dashboard sudah ada di
+repositori.
+
+**Kebutuhan:** Python 3.11 dan Git.
 
 ```bash
+# 1. Unduh repositori
+git clone https://github.com/Marcelasetiawan/Temu-Kembali-Citra.git
+cd Temu-Kembali-Citra
+
+# 2. Buat lingkungan Python
 python -m venv .venv
-.venv\Scripts\activate            # Windows
-pip install -r requirements-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu124
-```
+.venv\Scripts\activate            # Windows (PowerShell: .venv\Scripts\Activate.ps1)
+# source .venv/bin/activate       # Linux / macOS
 
-Jika hanya ingin menjalankan aplikasi (tanpa GPU), cukup `pip install -r requirements.txt`.
+# 3. Instal library (PyTorch versi CPU)
+pip install -r requirements.txt
 
-### 2. Unduh dataset
-
-Dataset X-ray dada anak Kermany dkk. (2018):
-[Kaggle](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) atau
-[Mendeley Data](https://data.mendeley.com/datasets/rscbjbr9sj/2).
-Ekstrak sehingga strukturnya menjadi:
-
-```
-data pneumonia/chest_xray/train/NORMAL, train/PNEUMONIA, test/..., val/...
-```
-
-### 3. Siapkan data
-
-```bash
-cd src
-python prepare_data.py
-```
-
-Langkah ini memberi label 3 kelas dari nama file, menghapus 32 citra duplikat, membagi data per pasien
-(70/15/15), dan membuat cache citra di `data/cache/`. Jika cache ini tidak ada, aplikasi memakai gambar ringan
-di `data/demo/` (dibuat dengan `python src/make_demo_images.py`), sehingga aplikasi tetap bisa dijalankan
-tanpa mengunduh dataset.
-
-### 4. Jalankan aplikasi
-
-Dari folder utama:
-
-```bash
+# 4. Jalankan dashboard
 python -m streamlit run app.py
 ```
 
-### Versi online (Streamlit Community Cloud)
+Dashboard terbuka di <http://localhost:8501>.
 
-Aplikasi dapat di-deploy dari repositori ini di [share.streamlit.io](https://share.streamlit.io) dengan
-main file `app.py` dan Python 3.11. Versi online memakai `requirements.txt` (PyTorch CPU) dan gambar di
-`data/demo/`; embedding galeri tetap dari `gallery.npz`, sehingga hasil pencarian sama dengan versi lokal.
+**Catatan:**
 
-### 5. (Opsional) Ulangi eksperimen
+- Pemantauan file dimatikan (`fileWatcherType = "none"` di `.streamlit/config.toml`) supaya aplikasi tidak error di
+  Streamlit Cloud. Akibatnya, setiap kali `app.py` diubah, hentikan server (**Ctrl + C**) lalu jalankan lagi.
+- Jika folder `data/cache/` ada (hasil `prepare_data.py`), dashboard memakai gambar dari sana. Jika tidak, dashboard
+  memakai gambar ringan di `data/demo/`. Embedding tetap dari `gallery.npz`, jadi hasil pencariannya sama.
 
-Dari folder `src/`:
+### Deploy ke Streamlit Community Cloud
+
+1. Masuk ke <https://share.streamlit.io> dengan akun GitHub.
+2. **Create app** → pilih repositori ini, branch `main`, main file `app.py`.
+3. Di **Advanced settings**, pilih Python **3.11**, lalu **Deploy**.
+4. Setiap kali ada perubahan yang di-push, buka **Manage app → ⋮ → Reboot app** supaya versi baru dimuat.
+
+## 7. Mengulang penelitian dari awal
+
+### 7.1 Instal library (dengan GPU)
+
+Disarankan memakai GPU NVIDIA. Penelitian ini memakai RTX 4050 Laptop 6 GB; pelatihan 27 model memakan waktu sekitar
+2 jam.
 
 ```bash
-python run_all.py                 # 3 model × 3 skenario
-python extra_experiments.py       # 3 seed, fitur pretrained, uji kebocoran data
-python relevance_feedback.py      # evaluasi relevance feedback
-python binary_comparison.py       # perbandingan normal vs pneumonia
-python reproduce_benmalek.py      # reproduksi protokol Benmalek dkk. (2025)
-python official_split.py          # percobaan tambahan: folder bawaan Kaggle (train/val/test)
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu124
 ```
 
-## Catatan pembagian data
+### 7.2 Unduh dataset
 
-Nomor pasien kelas pneumonia diambil dari nama file (`person23_bacteria_105.jpeg` → pasien 23). Dataset tidak
-menyediakan nomor pasien untuk kelas normal, sehingga citra normal dikelompokkan berdasarkan kode pada nama file
-(`IM-0011-0001.jpeg` dan `IM-0011-0001-0001.jpeg` → kelompok `IM-0011`). Pengelompokan ini adalah asumsi;
-karena hampir setiap kode hanya memiliki satu citra, kelas normal pada praktiknya terbagi per citra.
+Dataset X-ray dada anak Kermany dkk. (2018), ±1,2 GB:
+[Kaggle](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) atau
+[Mendeley Data](https://data.mendeley.com/datasets/rscbjbr9sj/2). Ekstrak ke folder utama sehingga strukturnya:
 
-## Percobaan tambahan: folder bawaan Kaggle
+```
+data pneumonia/chest_xray/train/NORMAL/      train/PNEUMONIA/
+data pneumonia/chest_xray/val/NORMAL/        val/PNEUMONIA/
+data pneumonia/chest_xray/test/NORMAL/       test/PNEUMONIA/
+```
+
+### 7.3 Jalankan skrip
+
+Semua perintah dijalankan dari folder `src/`:
+
+```bash
+cd src
+```
+
+| Urutan | Perintah | Fungsi | Hasil |
+|---|---|---|---|
+| 1 | `python prepare_data.py` | Memberi label 3 kelas dari nama file, menghapus 32 duplikat, membagi data per pasien 70/15/15, membuat cache gambar 256×256 (asli dan CLAHE) | `data/splits.csv`, `data/split_summary.csv`, `data/cache/` |
+| 2 | `python run_all.py` | Melatih dan mengevaluasi 3 model × 3 skenario (seed 42); run yang sudah ada dilewati | `outputs/runs/`, `outputs/summary_*.csv` |
+| 3 | `python extra_experiments.py` | Pengulangan seed 7 dan 123, fitur pretrained tanpa fine-tuning, uji kebocoran data | `outputs/extra/seed_*.csv`, `pretrained_retrieval.csv`, `leakage_*` |
+| 4 | `python relevance_feedback.py` | Evaluasi Rocchio 0, 1, dan 2 putaran | `outputs/extra/relevance_feedback*.csv` |
+| 5 | `python binary_comparison.py` | Tugas normal vs pneumonia (pembanding Saranya & Chinnadurai) | `outputs/extra/binary_comparison.csv` |
+| 6 | `python reproduce_benmalek.py` | Menjalankan ulang protokol Benmalek dkk. (2025) | `outputs/extra/benmalek_protocol.csv` |
+| 7 | `python official_split.py` | Percobaan tambahan dengan folder bawaan Kaggle | `outputs/extra/official_split.csv` |
+| 8 | `python figures.py`, `python report_figures.py`, `python diagrams.py` | Gambar untuk laporan | `outputs/figures/` |
+| 9 | `python make_demo_images.py` | Gambar ringan untuk dashboard online | `data/demo/` |
+
+Melatih atau mengevaluasi satu kombinasi saja:
+
+```bash
+python train.py --scenario s2_augment --model densenet121          # opsi: --epochs 20 --batch 32 --lr 1e-4
+python evaluate.py --scenario s2_augment --model densenet121
+```
+
+Nama skenario: `s1_original`, `s2_augment`, `s3_clahe_augment`. Nama model: `mobilenet_v2`, `efficientnet_b0`,
+`densenet121`.
+
+### 7.4 Versi notebook
+
+Folder `notebook/` berisi alur yang sama dalam bentuk Jupyter Notebook, lengkap dengan keluarannya:
+
+| Notebook | Isi |
+|---|---|
+| `01_Persiapan_Data.ipynb` | Label 3 kelas, hapus duplikat, pembagian per pasien, contoh citra dan efek CLAHE |
+| `02_Pelatihan_Model.ipynb` | Fine-tuning 3 CNN × 3 skenario × 3 seed |
+| `03_Evaluasi_dan_Temu_Kembali.ipynb` | Confusion matrix, metrik klasifikasi dan temu kembali, contoh relevance feedback |
+| `04_Eksperimen_Pendukung.ipynb` | Fitur pretrained, kebocoran data, 3 seed, pembanding Saranya dan Benmalek, relevance feedback |
+
+Pelatihan ulang dimatikan secara bawaan (`JALANKAN_PELATIHAN = False`), sehingga notebook membaca hasil yang sudah
+tersimpan dan angkanya sama dengan laporan. Ubah menjadi `True` untuk melatih ulang.
+
+## 8. Detail metode
+
+### Dataset dan pembagian data
+
+| Bagian | Normal | Bakteri | Virus | Total | Pasien |
+|---|---|---|---|---|---|
+| Latih (arsip pencarian) | 1.101 | 1.909 | 1.020 | 4.030 | 2.173 |
+| Validasi | 243 | 426 | 210 | 879 | 471 |
+| Uji | 235 | 425 | 255 | 915 | 473 |
+| **Total** | **1.579** | **2.760** | **1.485** | **5.824** | **3.117** |
+
+- Dari 5.856 citra asli, 32 citra identik (hash MD5 sama) dihapus.
+- Data dibagi **per pasien** dengan `StratifiedGroupKFold` (seed 42): proporsi kelas terjaga dan foto dari satu pasien
+  hanya ada di satu bagian.
+- Nomor pasien kelas pneumonia diambil dari nama file (`person23_bacteria_105.jpeg` → pasien 23). Dataset tidak
+  menyediakan nomor pasien untuk kelas normal, sehingga citra normal dikelompokkan berdasarkan kode di nama file
+  (`IM-0011-0001.jpeg` dan `IM-0011-0001-0001.jpeg` → kelompok `IM-0011`). Pengelompokan ini adalah asumsi; karena
+  hampir setiap kode hanya memiliki satu citra, kelas normal pada praktiknya terbagi per citra.
+
+### Pra-proses dan skenario
+
+| Skenario | Perlakuan |
+|---|---|
+| 1 · Original | Abu-abu 256×256 → 224×224, normalisasi ImageNet |
+| 2 · Augmentasi | Seperti Skenario 1, ditambah augmentasi acak pada data latih: rotasi ±10°, geser ±5%, skala 0,9–1,1, kecerahan dan kontras ±20%. Tidak ada flip kiri-kanan karena letak jantung tidak simetris. |
+| 3 · CLAHE + Augmentasi | Seperti Skenario 2, tetapi semua citra diberi CLAHE (clip limit 2,0; grid 8×8) |
+
+### Pelatihan
+
+| Pengaturan | Nilai |
+|---|---|
+| Bobot awal | ImageNet; seluruh lapisan ikut dilatih |
+| Kepala klasifikasi | Global Average Pooling → Dropout 0,3 → Dense 3 kelas |
+| Optimizer | AdamW, learning rate 1e-4, weight decay 1e-4, cosine annealing |
+| Batch / epoch | 32 / maksimum 20, early stopping (patience 5) |
+| Loss | Weighted cross-entropy (bobot kelas Normal 1,22 · Bakteri 0,70 · Virus 1,32) |
+| Pemilihan epoch dan model | Macro F1 data validasi tertinggi |
+| Pengulangan | 3 seed (42, 7, 123) |
+
+### Metrik
+
+- **Klasifikasi**: akurasi, presisi, recall, F1, specificity, AUC per kelas, serta macro F1 dan macro AUC.
+- **Temu kembali** (kueri = data uji, arsip = data latih, relevan = diagnosis sama): P@1, P@5, P@10, mAP@10, mAP.
+
+### Percobaan tambahan: folder bawaan Kaggle
 
 Proposed model juga dilatih pada folder `train` bawaan dan diuji pada folder `test` bawaan (`src/official_split.py`,
 satu seed). Hasilnya akurasi 83,5%, macro F1 82,5%, dan mAP 82,2%, hampir sama dengan hasil utama. Namun 290 dari 618
 citra uji (47%) berasal dari nomor pasien yang juga ada di folder `train`, sehingga penelitian ini memakai pembagian
-per pasien. Hasil tersimpan di `outputs/extra/official_split.csv`.
+per pasien.
 
-## Referensi utama
+## 9. Batasan
 
-- E. Saranya and M. Chinnadurai, "Medical application driven content based medical image retrieval system for
-  enhanced analysis of X-ray images," *Scientific Reports*, vol. 15, 2025, doi: 10.1038/s41598-025-14282-8.
+- Membedakan **pneumonia bakteri dan virus** masih sulit: F1 kelas virus sekitar 60–70%, sedangkan kelas normal
+  sekitar 93–95%. Kesalahan terbanyak adalah bakteri dan virus yang tertukar.
+- Data berasal dari **satu rumah sakit** (Guangzhou Women and Children's Medical Center) dengan pasien anak usia
+  1–5 tahun, sehingga hasil pada X-ray dari alat, rumah sakit, atau kelompok usia lain bisa berbeda.
+- Sistem tidak menolak gambar yang bukan X-ray dada; pengguna harus memastikan sendiri foto yang diunggah sesuai.
+- Evaluasi relevance feedback memakai penandaan yang disimulasikan, belum diuji dengan pengguna (dokter) sungguhan.
+
+## 10. Referensi dan lisensi data
+
 - D. S. Kermany *et al.*, "Identifying medical diagnoses and treatable diseases by image-based deep learning,"
   *Cell*, vol. 172, no. 5, pp. 1122–1131, 2018.
+- E. Saranya and M. Chinnadurai, "Medical application driven content based medical image retrieval system for
+  enhanced analysis of X-ray images," *Scientific Reports*, vol. 15, 2025, doi: 10.1038/s41598-025-14282-8.
+- Model: MobileNetV2 (Sandler dkk., 2018), EfficientNet (Tan & Le, 2019), DenseNet (Huang dkk., 2017).
 
-Daftar lengkap ada di `referensi/referensi.bib`.
+Daftar lengkap ada di [`referensi/referensi.bib`](referensi/referensi.bib).
+
+Gambar X-ray di `data/demo/` dan `contoh_foto_uji/` berasal dari dataset Kermany dkk. (Mendeley Data, lisensi
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
