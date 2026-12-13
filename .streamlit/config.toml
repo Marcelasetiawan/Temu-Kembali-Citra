@@ -1,6 +1,11 @@
 [browser]
 gatherUsageStats = false
 
+[server]
+# Repo berisi ribuan gambar demo; pemantau file dimatikan agar server tidak kena
+# "inotify watch limit reached". Tidak dibutuhkan di server online.
+fileWatcherType = "none"
+
 [theme]
 base = "light"
 primaryColor = "#7B1C2E"
