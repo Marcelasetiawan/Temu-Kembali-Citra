@@ -46,13 +46,21 @@ IKON = {
 st.set_page_config(page_title="Temu Kembali X-Ray Pneumonia Anak", page_icon="🩻", layout="wide")
 st.markdown("""
 <style>
-/* ---------- area utama ---------- */
-[data-testid="stAppViewContainer"] {background:#EEF3FB;}
+/* ---------- area utama: latar merah muda lembut dengan lingkaran dekoratif ---------- */
+[data-testid="stAppViewContainer"] {
+  background:
+    radial-gradient(circle at 92% 6%, rgba(123,28,46,.10) 0 180px, transparent 181px),
+    radial-gradient(circle at 98% 30%, rgba(200,150,46,.10) 0 120px, transparent 121px),
+    radial-gradient(circle at 18% 96%, rgba(123,28,46,.07) 0 220px, transparent 221px),
+    radial-gradient(rgba(123,28,46,.07) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(160deg,#FBF3F4 0%,#F6E6E9 55%,#F3E0E4 100%);
+  background-attachment:fixed;}
 [data-testid="stHeader"] {background:transparent;}
 .block-container {padding-top:1.4rem; max-width:1280px;}
 
-/* ---------- sidebar biru ---------- */
-section[data-testid="stSidebar"] {background:linear-gradient(180deg,#1D4ED8 0%,#1E40AF 100%);}
+/* ---------- sidebar merah marun ---------- */
+section[data-testid="stSidebar"] {background:linear-gradient(180deg,#7B1C2E 0%,#5E1222 100%);
+  box-shadow:4px 0 18px rgba(94,18,34,.25);}
 section[data-testid="stSidebar"] * {color:#FFFFFF;}
 section[data-testid="stSidebar"] hr {border-color:rgba(255,255,255,.25);}
 section[data-testid="stSidebar"] .stButton button {
@@ -65,7 +73,7 @@ section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover {b
 section[data-testid="stSidebar"] .stButton button[kind="primary"],
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {background:#FFFFFF;}
 section[data-testid="stSidebar"] .stButton button[kind="primary"] *,
-section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#1D4ED8 !important;}
+section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#7B1C2E !important;}
 .brand {display:flex; gap:12px; align-items:center; margin-bottom:.4rem;}
 .brand-logo {width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,.18);
   display:flex; align-items:center; justify-content:center; font-size:24px;}
@@ -76,33 +84,43 @@ section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#
 /* ---------- kartu putih (hanya blok yang berisi penanda .card-marker langsung) ---------- */
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] .card-marker),
 [data-testid="stVerticalBlockBorderWrapper"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] .card-marker) {
-  background:#FFFFFF; border:1px solid #D6E2F5; border-radius:16px; padding:1.1rem 1.3rem;}
+  background:rgba(255,255,255,.92); border:1px solid #EBCFD5; border-top:4px solid #7B1C2E;
+  border-radius:14px; padding:1.1rem 1.3rem; box-shadow:0 6px 18px rgba(94,18,34,.07);}
 [data-testid="stElementContainer"]:has(.card-marker) {display:none;}
 [data-testid="stAppDeployButton"], [data-testid="stDecoration"] {display:none;}
 
 /* ---------- komponen ---------- */
-.topbar {display:flex; justify-content:space-between; align-items:center; background:#FFFFFF;
-  border:1px solid #D6E2F5; border-radius:16px; padding:.9rem 1.3rem; margin-bottom:1.2rem;}
-.topbar h2 {margin:0; font-size:1.35rem; color:#0F172A;} .topbar p {margin:0; color:#64748B; font-size:.9rem;}
-.pill {display:flex; gap:10px; align-items:center; border:1px solid #D6E2F5; border-radius:999px; padding:.35rem .9rem .35rem .4rem;}
-.pill .av {width:34px; height:34px; border-radius:50%; background:#1D4ED8; color:#fff; display:flex;
-  align-items:center; justify-content:center; font-weight:700;}
-.pill b {font-size:.88rem; color:#0F172A;} .pill span {font-size:.75rem; color:#64748B; display:block;}
-.banner {background:linear-gradient(120deg,#1D4ED8 0%,#2563EB 60%,#3B82F6 100%); color:#fff;
-  border-radius:18px; padding:1.6rem 1.8rem; margin-bottom:1.2rem; box-shadow:0 8px 24px rgba(29,78,216,.25);}
-.banner small {font-weight:700; letter-spacing:.1em; opacity:.85;}
-.banner h1 {color:#fff; font-size:1.7rem; margin:.4rem 0 .3rem 0; padding:0;}
-.banner p {margin:0; opacity:.9;}
-.stat {background:#FFFFFF; border:1px solid #D6E2F5; border-radius:16px; padding:1.1rem 1.2rem; height:100%;}
+.topbar {display:flex; justify-content:space-between; align-items:center;
+  background:linear-gradient(120deg,#7B1C2E 0%,#5E1222 100%); border-radius:16px; padding:1rem 1.4rem;
+  margin-bottom:1.2rem; box-shadow:0 8px 22px rgba(94,18,34,.22);}
+.topbar h2 {margin:0; font-size:1.45rem; color:#FFFFFF;} .topbar p {margin:0; color:rgba(255,255,255,.85); font-size:.9rem;}
+.pill {display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:.35rem .9rem .35rem .4rem;}
+.pill .av {width:34px; height:34px; border-radius:50%; background:#FFFFFF; color:#7B1C2E; display:flex;
+  align-items:center; justify-content:center; font-weight:800;}
+.pill b {font-size:.88rem; color:#FFFFFF;} .pill span {font-size:.75rem; color:rgba(255,255,255,.8); display:block;}
+.banner {position:relative; overflow:hidden; background:rgba(255,255,255,.85); color:#2B1218;
+  border:1px solid #EBCFD5; border-left:6px solid #7B1C2E; border-radius:14px; padding:1.5rem 1.8rem;
+  margin-bottom:1.2rem; box-shadow:0 6px 18px rgba(94,18,34,.07);}
+.banner::after {content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px;
+  border-radius:50%; background:rgba(123,28,46,.07);}
+.banner small {font-weight:700; letter-spacing:.1em; color:#9F2B3F;}
+.banner h1 {color:#5E1222; font-size:1.7rem; margin:.4rem 0 .3rem 0; padding:0;}
+.banner p {margin:0; color:#4A2A31;}
+.stat {background:rgba(255,255,255,.92); border:1px solid #EBCFD5; border-top:4px solid #7B1C2E;
+  border-radius:14px; padding:1.1rem 1.2rem; height:100%; box-shadow:0 6px 18px rgba(94,18,34,.06);}
 .stat-top {display:flex; justify-content:space-between; align-items:flex-start;}
-.stat-label {color:#475569; font-size:.88rem;}
+.stat-label {color:#4A2A31; font-size:.9rem; font-weight:600;}
 .stat-icon {width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;}
-.stat-value {font-size:1.9rem; font-weight:800; color:#0F172A; margin:.3rem 0 0 0;}
-.stat-sub {color:#475569; font-size:.82rem; margin-bottom:.6rem;}
-.bar {height:6px; background:#E2E8F0; border-radius:999px; overflow:hidden;}
+.stat-value {font-size:1.9rem; font-weight:800; color:#2B1218; margin:.3rem 0 0 0;}
+.stat-sub {color:#6B4A51; font-size:.82rem; margin-bottom:.6rem;}
+.bar {height:6px; background:#F1DDE1; border-radius:999px; overflow:hidden;}
 .bar div {height:100%; border-radius:999px;}
 .badge {display:inline-block; padding:2px 10px; border-radius:999px; color:#fff; font-size:.78rem; font-weight:600;}
-.small {color:#64748B; font-size:.82rem;}
+.small {color:#6B4A51; font-size:.82rem;}
+/* tab dan tombol utama di area konten */
+.stTabs [data-baseweb="tab"][aria-selected="true"] {color:#7B1C2E;}
+.stTabs [data-baseweb="tab-highlight"] {background:#7B1C2E;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -203,9 +221,10 @@ def tanggal():
 def stat_card(label, value, sub, ikon, warna, persen):
     svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" '
            f'stroke-linecap="round" stroke-linejoin="round">{IKON[ikon]}</svg>')
-    return (f'<div class="stat"><div class="stat-top"><div class="stat-label">{label}</div>'
+    return (f'<div class="stat" style="border-top-color:{warna}">'
+            f'<div class="stat-top"><div class="stat-label">{label}</div>'
             f'<div class="stat-icon" style="background:{warna}">{svg}</div></div>'
-            f'<div class="stat-value">{value}</div><div class="stat-sub">{sub}</div>'
+            f'<div class="stat-value" style="color:{warna}">{value}</div><div class="stat-sub">{sub}</div>'
             f'<div class="bar"><div style="width:{persen:.1f}%;background:{warna}"></div></div></div>')
 
 
@@ -215,13 +234,20 @@ def topbar(judul, sub):
 <span>{SCENARIO_LABELS[scenario]}</span></div></div></div>""", unsafe_allow_html=True)
 
 
-# Pilihan model dibaca dari session_state (widget di halaman Cari) sebelum halaman digambar.
+# Model aktif disimpan di session_state biasa (bukan kunci widget), supaya tetap tersimpan saat pindah halaman
+# dan kotak pilihan di halaman Cari selalu menampilkan model yang benar-benar dipakai.
 TERSEDIA = pilihan_model()
 st.session_state.setdefault("pilih_model", BEST["model"])
 st.session_state.setdefault("pilih_skenario", BEST["scenario"])
 if (st.session_state.pilih_skenario, st.session_state.pilih_model) not in TERSEDIA:
     st.session_state.pilih_model, st.session_state.pilih_skenario = BEST["model"], BEST["scenario"]
 scenario, arch = st.session_state.pilih_skenario, st.session_state.pilih_model
+
+
+def ganti_model():
+    """Dipanggil saat kotak pilihan berubah: salin pilihan widget ke model aktif."""
+    st.session_state.pilih_model = st.session_state.sb_model
+    st.session_state.pilih_skenario = st.session_state.sb_skenario
 CFG = TERSEDIA[(scenario, arch)]
 model, device, g_emb, g_lab, g_names = load_system(scenario, arch, CFG["tag"])
 cache_sub, _ = SCENARIOS[scenario]
@@ -266,15 +292,15 @@ def halaman_beranda():
     s = pd.read_csv(DATA_DIR / "split_summary.csv").set_index("split").loc["Total"]
     tot = s["Total"]
     kartu = [
-        ("Total X-ray", f"{tot:,}".replace(",", "."), "dataset Kermany dkk. (2018)", "image", "#4F46E5", 100),
+        ("Total X-ray", f"{tot:,}".replace(",", "."), "dataset Kermany dkk. (2018)", "image", "#7B1C2E", 100),
         ("Normal", f"{s['Normal']:,}".replace(",", "."), f"{s['Normal'] / tot * 100:.1f}% dari total".replace(".", ","), "shield",
          WARNA["Normal"], s["Normal"] / tot * 100),
         ("Pneumonia Bakteri", f"{s['Bacteria']:,}".replace(",", "."), f"{s['Bacteria'] / tot * 100:.1f}% dari total".replace(".", ","),
          "alert", WARNA["Bacteria"], s["Bacteria"] / tot * 100),
         ("Pneumonia Virus", f"{s['Virus']:,}".replace(",", "."), f"{s['Virus'] / tot * 100:.1f}% dari total".replace(".", ","), "dot",
          WARNA["Virus"], s["Virus"] / tot * 100),
-        ("Ketepatan menebak kelas", "81,2%", "DenseNet121, skenario 2", "cpu", "#0EA5E9", 81.2),
-        ("10 hasil teratas benar", "88,1%", "naik dari 80,3% dengan umpan balik", "refresh", "#2563EB", 88.1),
+        ("Ketepatan menebak kelas", "81,2%", "DenseNet121, skenario 2", "cpu", "#B8862B", 81.2),
+        ("10 hasil teratas benar", "88,1%", "naik dari 80,3% dengan umpan balik", "refresh", "#9F2B3F", 88.1),
     ]
     for start in (0, 3):
         cols = st.columns(3)
@@ -314,11 +340,12 @@ def halaman_cari():
             st.markdown("**Model yang dipakai**")
             arch_ops = sorted({a for _, a in TERSEDIA}, key=list(MODEL_LABELS).index)
             scen_ops = sorted({s for s, _ in TERSEDIA}, key=list(SCENARIO_LABELS).index)
-            st.selectbox("Model CNN", arch_ops, key="pilih_model",
+            st.selectbox("Model CNN", arch_ops, index=arch_ops.index(arch), key="sb_model", on_change=ganti_model,
                          format_func=lambda a: MODEL_LABELS[a] + ("  ⭐ terbaik" if a == BEST["model"] else ""))
-            st.selectbox("Skenario", scen_ops, key="pilih_skenario",
+            st.selectbox("Skenario", scen_ops, index=scen_ops.index(scenario), key="sb_skenario",
+                         on_change=ganti_model,
                          format_func=lambda s: SCENARIO_LABELS[s] + ("  ⭐ terbaik" if s == BEST["scenario"] else ""))
-            if (st.session_state.pilih_skenario, st.session_state.pilih_model) not in TERSEDIA:
+            if (st.session_state.sb_skenario, st.session_state.sb_model) not in TERSEDIA:
                 st.warning("File model untuk kombinasi ini tidak tersedia. Dipakai model terbaik.")
             elif not np.isnan(CFG["f1"]):
                 fmt = lambda v: f"{v * 100:.1f}".replace(".", ",")
@@ -443,7 +470,7 @@ def halaman_hasil():
             tabel = tabel[["MobileNetV2", "EfficientNet-B0", "DenseNet121"]]
             st.markdown("Ketepatan menebak kelas (macro F1, %), rata-rata 3 kali ulang. "
                         "Terbaik: **DenseNet121 dengan skenario 2 (augmentasi)**.")
-            st.dataframe(tabel.style.highlight_max(axis=None, color="#DBEAFE").format(lambda v: f"{v:.1f}".replace(".", ",")),
+            st.dataframe(tabel.style.highlight_max(axis=None, color="#F6D7DD").format(lambda v: f"{v:.1f}".replace(".", ",")),
                          use_container_width=True)
             if (FIG / "perbandingan_skenario.png").exists():
                 st.image(str(FIG / "perbandingan_skenario.png"), use_container_width=True)
@@ -452,7 +479,7 @@ def halaman_hasil():
             rf = pd.read_csv(OUT / "extra" / "relevance_feedback_summary.csv")
             rf = rf[rf["Fitur"] == "Fine-tuned"]
             c = st.columns(3)
-            warna = ["#93C5FD", "#3B82F6", "#1D4ED8"]
+            warna = ["#C0485C", "#9F2B3F", "#7B1C2E"]
             for col, w, (_, r) in zip(c, warna, rf.iterrows()):
                 label = r["Feedback"].replace("Rocchio", "Setelah umpan balik")
                 col.markdown(stat_card(label, f"{r['P@10 mean'] * 100:.1f}%".replace(".", ","), "10 hasil teratas benar", "check", w,
