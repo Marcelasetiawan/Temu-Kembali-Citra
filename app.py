@@ -139,6 +139,16 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
   padding:1.1rem clamp(1rem, 3vw, 3rem) 1.1rem clamp(1rem, 3vw, 3rem);}
 .topbar > div:first-child {flex:1 1 380px; min-width:0;}
 .topbar .kanan {flex:none;}
+/* tombol panah buka/tutup sidebar: kotak putih transparan yang rapi */
+[data-testid="stSidebarCollapsedControl"] button, [data-testid="stSidebarCollapseButton"] button {
+  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); border-radius:10px;
+  width:2.3rem; height:2.3rem; display:flex; align-items:center; justify-content:center; transition:background .15s;}
+[data-testid="stSidebarCollapsedControl"] button:hover, [data-testid="stSidebarCollapseButton"] button:hover {
+  background:rgba(255,255,255,.3);}
+[data-testid="stSidebarCollapsedControl"] button *, [data-testid="stSidebarCollapseButton"] button * {color:#FFFFFF !important;}
+/* saat sidebar tertutup, judul digeser ke kanan supaya tidak tertabrak tombol panah */
+.stApp:has(section[data-testid="stSidebar"][aria-expanded="false"]) .topbar {
+  padding-left:calc(clamp(1rem, 3vw, 3rem) + 3.4rem);}
 .topbar h2 {margin:0; padding:0; font-size:1.55rem; font-weight:800; color:#FFFFFF;}
 .topbar p {margin:.15rem 0 0 0; color:rgba(255,255,255,.88); font-size:.92rem;}
 .topbar .kanan {text-align:right; color:#FFFFFF; font-size:.8rem; padding-right:3.2rem;}
