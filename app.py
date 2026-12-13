@@ -113,7 +113,9 @@ section[data-testid="stSidebar"] .stButton button[kind="primary"],
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {background:#FFFFFF; font-weight:700;}
 section[data-testid="stSidebar"] .stButton button[kind="primary"] *,
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#7B1C2E !important;}
-.brand {display:flex; gap:12px; align-items:center; margin-bottom:1.1rem;}
+/* logo + nama aplikasi dinaikkan sebaris dengan tombol panah tutup sidebar (kanan atas) */
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:0; margin-top:-68px;}
+.brand {display:flex; gap:12px; align-items:center; margin-bottom:1.1rem; padding-right:3rem; min-height:44px;}
 .brand-logo {width:44px; height:44px; border-radius:10px; background:#FFFFFF;
   display:flex; align-items:center; justify-content:center; font-size:24px;}
 .brand b {font-size:1.05rem; font-weight:800;} .brand span {font-size:.76rem; opacity:.85;}
