@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="Logo X-Ray Pneumonia" width="110"></p>
+
 # Temu Kembali Citra X-Ray Dada Anak untuk Pendukung Diagnosis Pneumonia Bakteri dan Virus
 
 **Content-Based Image Retrieval (CBIR) dengan fine-tuning CNN dan relevance feedback Rocchio**
@@ -95,7 +97,15 @@ Rincian lengkap ada di `outputs/summary_overall.csv`, `outputs/summary_per_class
 
 ## 4. Isi dashboard per menu
 
-Menu ada di samping kiri dan dikelompokkan menjadi **Utama, Pengujian, Model, Data,** dan **Bantuan**. Setiap kelompok
+### 4.0 Halaman pembuka
+
+Saat aplikasi pertama kali dibuka, muncul halaman pembuka berisi logo, judul penelitian, ringkasan angka (jumlah
+X-ray, jumlah model, macro F1 terbaik), dan tiga fitur utama. Klik **Masuk ke Dashboard** untuk masuk ke dashboard,
+atau **Langsung cari kasus mirip** untuk langsung ke halaman pencarian.
+
+![Halaman pembuka](docs/tampilan/00_halaman_pembuka.jpg)
+
+Setelah masuk, menu ada di samping kiri dan dikelompokkan menjadi **Utama, Pengujian, Model, Data,** dan **Bantuan**. Setiap kelompok
 bisa dilipat lewat tanda panah di samping namanya. Di bagian atas setiap halaman ada kotak merah
 **"Cara memakai halaman ini"** yang berisi petunjuk singkat. Kotak **Model aktif** di bawah menu menunjukkan model
 yang sedang dipakai.
@@ -231,6 +241,7 @@ Judul penelitian, cara kerja sistem dalam 4 langkah, dan sumber utama (dataset, 
 ├── requirements.txt           library untuk dashboard (PyTorch CPU; dipakai Streamlit Cloud)
 ├── requirements-gpu.txt       library untuk pelatihan & notebook (PyTorch CUDA 12.4)
 ├── .streamlit/config.toml     tema warna dan pengaturan server Streamlit
+├── assets/                    logo aplikasi (logo.svg dan logo.png)
 ├── src/                       kode penelitian (lihat bagian 7)
 ├── notebook/                  versi notebook dari seluruh alur (01–04) beserta keluarannya
 ├── data/

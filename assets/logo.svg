@@ -1,0 +1,40 @@
+<svg style="display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9B2A40"/>
+      <stop offset="1" stop-color="#4A0F1C"/>
+    </linearGradient>
+    <linearGradient id="paru" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F3D9DF"/>
+    </linearGradient>
+    <linearGradient id="emas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4D27A"/>
+      <stop offset="1" stop-color="#C8962E"/>
+    </linearGradient>
+    <clipPath id="kotak"><rect x="0" y="0" width="120" height="120" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#kotak)">
+  <!-- latar -->
+  <rect x="0" y="0" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <circle cx="98" cy="18" r="34" fill="#FFFFFF" opacity=".06"/>
+  <!-- trakea dan bronkus -->
+  <rect x="57" y="18" width="6" height="26" rx="3" fill="#FFFFFF"/>
+  <path d="M60 41 C56 45 52 46 48 47 M60 41 C64 45 68 46 72 47" stroke="#FFFFFF" stroke-width="4"
+        stroke-linecap="round" fill="none"/>
+  <!-- paru kiri dan kanan -->
+  <path d="M46 37 C33 39 23 54 23 71 C23 85 30 94 40 94 C49 94 53 87 53 78 L53 49 C53 42 51 37 46 37 Z"
+        fill="url(#paru)"/>
+  <path d="M74 37 C87 39 97 54 97 71 C97 85 90 94 80 94 C71 94 67 87 67 78 L67 49 C67 42 69 37 74 37 Z"
+        fill="url(#paru)"/>
+  <!-- tulang rusuk (garis tipis) -->
+  <g stroke="#7B1C2E" stroke-width="2" stroke-linecap="round" fill="none" opacity=".28">
+    <path d="M27 60 Q38 55 50 60"/><path d="M25 71 Q37 66 50 71"/><path d="M27 82 Q38 77 50 82"/>
+    <path d="M70 60 Q82 55 93 60"/><path d="M70 71 Q83 66 95 71"/><path d="M70 82 Q82 77 93 82"/>
+  </g>
+  <!-- kaca pembesar (temu kembali) -->
+  <circle cx="79" cy="77" r="16" fill="#7B1C2E" fill-opacity=".55" stroke="url(#emas)" stroke-width="6"/>
+  <path d="M71 72 A9 9 0 0 1 80 68" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".85"/>
+  <line x1="91" y1="89" x2="103" y2="101" stroke="url(#emas)" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>
