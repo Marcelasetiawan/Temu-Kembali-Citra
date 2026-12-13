@@ -149,9 +149,24 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
   background:rgba(255,255,255,.94); box-shadow:0 4px 14px rgba(94,18,34,.05);}
 """ + CSS_KARTU + """
 [data-testid="stElementContainer"]:has(.card-marker) {display:none;}
+
+/* kotak "Cara memakai halaman ini": merah marun agar mudah terlihat */
+[data-testid="stElementContainer"]:has(.petunjuk-marker) {display:none;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] details {
+  border:1px solid #7B1C2E; border-radius:10px; overflow:hidden; background:#FFFFFF;
+  box-shadow:0 4px 14px rgba(94,18,34,.15);}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary {
+  background:#7B1C2E;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary:hover {
+  background:#951F36;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary,
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary * {
+  color:#FFFFFF !important; font-weight:700;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+  padding-top:.9rem;}
 /* kolom yang berisi kartu turun ke baris baru bila layar sempit (tidak berdesakan) */
 [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .card-marker) {flex-wrap:wrap; row-gap:1rem;}
-[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has(.card-marker) {min-width:min(100%, 330px);}
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has(.card-marker) {min-width:min(100%, 300px);}
 .card-title {font-weight:700; font-size:1.02rem; color:#2B1218; margin:0 0 .15rem 0;}
 .card-sub {color:#7A5A61; font-size:.84rem; margin:0 0 .6rem 0;}
 
@@ -178,7 +193,7 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 .bar div {height:100%; border-radius:999px;}
 [data-testid="stHorizontalBlock"]:has(.stat) {flex-wrap:wrap; row-gap:1rem;}
 [data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="column"],
-[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="stColumn"] {min-width:210px;}
+[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="stColumn"] {min-width:175px;}
 
 /* ---------- kotak angka kecil ---------- */
 .minis {display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:.8rem; margin:.4rem 0 1rem 0;}
@@ -454,7 +469,9 @@ def ganti_model():
 
 def petunjuk(isi):
     """Kotak lipat 'Cara memakai halaman ini' di bawah judul setiap halaman."""
-    with st.expander("Cara memakai halaman ini", icon=":material/help:"):
+    c = st.container()
+    c.markdown('<span class="petunjuk-marker"></span>', unsafe_allow_html=True)   # penanda untuk warna merah (CSS)
+    with c.expander("Cara memakai halaman ini", icon=":material/help:"):
         st.markdown(isi)
 
 
