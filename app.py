@@ -134,8 +134,9 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 .side-card small {opacity:.75;} .side-card b {font-size:.98rem;}
 
 /* ---------- header penuh selebar halaman ---------- */
-.topbar {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem;
-  background:#7B1C2E; margin:-1.4rem calc(-1 * clamp(1rem, 3vw, 3rem)) 1.4rem;
+/* margin atas = padding halaman (1.4rem) + jarak elemen CSS tersembunyi di atasnya (1rem) -> merah sampai paling atas */
+.topbar {display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:.8rem;
+  background:#7B1C2E; margin:calc(-1.4rem - 1rem) calc(-1 * clamp(1rem, 3vw, 3rem)) 1.4rem;
   padding:1.1rem clamp(1rem, 3vw, 3rem) 1.1rem clamp(1rem, 3vw, 3rem);}
 .topbar > div:first-child {flex:1 1 380px; min-width:0;}
 .topbar .kanan {flex:none;}
@@ -151,7 +152,8 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
   padding-left:calc(clamp(1rem, 3vw, 3rem) + 3.4rem);}
 .topbar h2 {margin:0; padding:0; font-size:1.55rem; font-weight:800; color:#FFFFFF;}
 .topbar p {margin:.15rem 0 0 0; color:rgba(255,255,255,.88); font-size:.92rem;}
-.topbar .kanan {text-align:right; color:#FFFFFF; font-size:.8rem; padding-right:3.2rem;}
+/* teks kanan diturunkan agar tidak tertabrak toolbar Streamlit (Share, bintang, GitHub, menu) di pojok kanan atas */
+.topbar .kanan {text-align:right; color:#FFFFFF; font-size:.8rem; padding-top:2.6rem;}
 .topbar .kanan b {font-size:.92rem; display:block;}
 
 /* ---------- kartu (container dengan penanda .card-marker) ---------- */
@@ -218,18 +220,18 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 .bl-bar {height:9px; background:rgba(0,0,0,.07); border-radius:3px; overflow:hidden;}
 .bl-bar div {height:100%; border-radius:3px;}
 .bl-val {text-align:right; font-weight:700; font-size:.86rem; color:#2B1218;}
-.legend {font-size:.78rem; color:#7A5A61; margin-top:.5rem;}
+.legend {font-size:.78rem; color:#7A5A61; margin:.5rem 0 1rem 0;}
 .legend span {display:inline-block; width:9px; height:9px; border-radius:2px; margin:0 .25rem 0 .6rem;}
 
 /* ---------- langkah cara kerja ---------- */
-.steps {display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:.8rem;}
+.steps {display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:.8rem; margin-bottom:1rem;}
 .step {border:1px solid rgba(0,0,0,.07); border-radius:10px; padding:.85rem 1rem;}
 .step b {display:block; font-size:1.45rem; font-weight:800; line-height:1.1;}
 .step strong {display:block; color:#5E1222; margin:.2rem 0 .3rem 0;}
 .step p {margin:0; color:#5A3A41; font-size:.82rem; line-height:1.5;}
 
 /* ---------- kartu model ---------- */
-.models {display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:.8rem;}
+.models {display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:.8rem; margin-bottom:1rem;}
 .mcard {border:1px solid rgba(0,0,0,.07); border-radius:10px; padding:.9rem 1.05rem;}
 .mcard h4 {margin:0 0 .4rem 0; padding:0; font-size:1rem;}
 .mcard ul {margin:0 0 .5rem 1rem; padding:0; font-size:.86rem; color:#3B2228;}
@@ -243,7 +245,8 @@ h3.judul {font-size:1.45rem; font-weight:800; color:#2B1218; margin:1.2rem 0 .3r
   border-bottom:2px solid rgba(123,28,46,.25);}
 
 @media (max-width: 900px) {
-  .topbar h2 {font-size:1.25rem;} .topbar .kanan {text-align:left; padding-right:0;}
+  .topbar h2 {font-size:1.25rem;} .topbar .kanan {text-align:left; padding-top:0;}
+  .topbar {padding-top:3.2rem;}
   .hero h1 {font-size:1.2rem;} .stat-value {font-size:1.6rem;}
 }
 @media (max-width: 640px) {
