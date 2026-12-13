@@ -56,7 +56,9 @@ st.markdown("""
     linear-gradient(160deg,#FBF3F4 0%,#F6E6E9 55%,#F3E0E4 100%);
   background-attachment:fixed;}
 [data-testid="stHeader"] {background:transparent;}
-.block-container {padding-top:1.4rem; max-width:1280px;}
+/* isi memenuhi lebar layar, jarak tepi ikut menyesuaikan ukuran jendela */
+.block-container {padding:1.4rem clamp(1rem, 3vw, 3rem) 3rem; max-width:100%;}
+[data-testid="stImage"] img {max-width:100%; height:auto;}
 
 /* ---------- sidebar merah marun ---------- */
 section[data-testid="stSidebar"] {background:linear-gradient(180deg,#7B1C2E 0%,#5E1222 100%);
@@ -84,7 +86,7 @@ section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#
 /* ---------- kartu putih (hanya blok yang berisi penanda .card-marker langsung) ---------- */
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] .card-marker),
 [data-testid="stVerticalBlockBorderWrapper"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] .card-marker) {
-  background:rgba(255,255,255,.92); border:1px solid #EBCFD5; border-top:4px solid #7B1C2E;
+  background:rgba(255,255,255,.92); border:1px solid #EBCFD5;
   border-radius:14px; padding:1.1rem 1.3rem; box-shadow:0 6px 18px rgba(94,18,34,.07);}
 [data-testid="stElementContainer"]:has(.card-marker) {display:none;}
 [data-testid="stAppDeployButton"], [data-testid="stDecoration"] {display:none;}
@@ -107,7 +109,7 @@ section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#
 .banner small {font-weight:700; letter-spacing:.1em; color:#9F2B3F;}
 .banner h1 {color:#5E1222; font-size:1.7rem; margin:.4rem 0 .3rem 0; padding:0;}
 .banner p {margin:0; color:#4A2A31;}
-.stat {background:rgba(255,255,255,.92); border:1px solid #EBCFD5; border-top:4px solid #7B1C2E;
+.stat {background:rgba(255,255,255,.92); border:1px solid #EBCFD5;
   border-radius:14px; padding:1.1rem 1.2rem; height:100%; box-shadow:0 6px 18px rgba(94,18,34,.06);}
 .stat-top {display:flex; justify-content:space-between; align-items:flex-start;}
 .stat-label {color:#4A2A31; font-size:.9rem; font-weight:600;}
@@ -118,6 +120,20 @@ section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#
 .bar div {height:100%; border-radius:999px;}
 .badge {display:inline-block; padding:2px 10px; border-radius:999px; color:#fff; font-size:.78rem; font-weight:600;}
 .small {color:#6B4A51; font-size:.82rem;}
+/* layar sempit (jendela dikecilkan / HP): header bertumpuk, teks lebih kecil */
+.topbar {flex-wrap:wrap; gap:.8rem;}
+/* baris kartu angka: kalau ruang sempit, kartu turun ke baris berikutnya (3 -> 2 -> 1 per baris) */
+[data-testid="stHorizontalBlock"]:has(.stat) {flex-wrap:wrap; row-gap:1rem;}
+[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="column"],
+[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="stColumn"] {min-width:230px;}
+@media (max-width: 900px) {
+  .topbar h2 {font-size:1.2rem;} .banner h1 {font-size:1.3rem !important;}
+  .banner {padding:1.1rem 1.2rem;} .stat-value {font-size:1.5rem;}
+}
+@media (max-width: 640px) {
+  .pill {width:100%;}
+  [data-testid="stHorizontalBlock"] {flex-wrap:wrap;}
+}
 /* tab dan tombol utama di area konten */
 .stTabs [data-baseweb="tab"][aria-selected="true"] {color:#7B1C2E;}
 .stTabs [data-baseweb="tab-highlight"] {background:#7B1C2E;}
@@ -209,6 +225,12 @@ def card(parent=None):
     return c
 
 
+def figur(path, caption=None):
+    """Gambar figur di tengah, lebar ±70% di layar lebar; di layar sempit kolom bertumpuk jadi selebar layar."""
+    _, tengah, _ = st.columns([1, 5, 1])
+    tengah.image(str(path), caption=caption, use_container_width=True)
+
+
 def badge(c):
     return f'<span class="badge" style="background:{WARNA[c]}">{LABEL_ID[c]}</span>'
 
@@ -221,7 +243,8 @@ def tanggal():
 def stat_card(label, value, sub, ikon, warna, persen):
     svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" '
            f'stroke-linecap="round" stroke-linejoin="round">{IKON[ikon]}</svg>')
-    return (f'<div class="stat" style="border-top-color:{warna}">'
+    # latar dan bingkai = warna kartu yang dibuat transparan (akhiran hex 12 ≈ 7%, 40 ≈ 25%)
+    return (f'<div class="stat" style="background:linear-gradient({warna}12,{warna}12),#FFFFFF;border-color:{warna}40">'
             f'<div class="stat-top"><div class="stat-label">{label}</div>'
             f'<div class="stat-icon" style="background:{warna}">{svg}</div></div>'
             f'<div class="stat-value" style="color:{warna}">{value}</div><div class="stat-sub">{sub}</div>'
@@ -462,7 +485,7 @@ def halaman_hasil():
             s.index.name = "Bagian"
             st.dataframe(s, use_container_width=True)
             if (FIG / "contoh_dataset.png").exists():
-                st.image(str(FIG / "contoh_dataset.png"), caption="Contoh X-ray tiap kelas", use_container_width=True)
+                figur(FIG / "contoh_dataset.png", "Contoh X-ray tiap kelas")
 
         with tab2:
             ring = pd.read_csv(OUT / "extra" / "seed_summary.csv")
@@ -473,7 +496,7 @@ def halaman_hasil():
             st.dataframe(tabel.style.highlight_max(axis=None, color="#F6D7DD").format(lambda v: f"{v:.1f}".replace(".", ",")),
                          use_container_width=True)
             if (FIG / "perbandingan_skenario.png").exists():
-                st.image(str(FIG / "perbandingan_skenario.png"), use_container_width=True)
+                figur(FIG / "perbandingan_skenario.png")
 
         with tab3:
             rf = pd.read_csv(OUT / "extra" / "relevance_feedback_summary.csv")
@@ -490,8 +513,8 @@ def halaman_hasil():
 
         with tab4:
             if (FIG / "contoh_temu_kembali.png").exists():
-                st.image(str(FIG / "contoh_temu_kembali.png"), use_container_width=True,
-                         caption="Bingkai hijau = diagnosis sama dengan foto yang dicari, merah = berbeda")
+                figur(FIG / "contoh_temu_kembali.png",
+                      "Bingkai hijau = diagnosis sama dengan foto yang dicari, merah = berbeda")
 
 
 # ---------------------------------------------------------------- halaman: tentang
