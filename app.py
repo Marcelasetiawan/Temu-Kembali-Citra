@@ -148,7 +148,7 @@ _MOTIF = ('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" view
           '<g fill="#C8962E" fill-opacity=".16"><circle cx="90" cy="30" r="2"/><circle cx="30" cy="90" r="2"/></g></svg>')
 MOTIF_URI = "data:image/svg+xml;base64," + base64.b64encode(_MOTIF.encode()).decode()
 st.set_page_config(page_title="Temu Kembali X-Ray Pneumonia Anak", page_icon=Image.open(ASSETS / "logo.png"),
-                   layout="wide")
+                   layout="wide", initial_sidebar_state="collapsed")   # menu samping tertutup; dibuka lewat panah
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap');
@@ -806,6 +806,9 @@ with st.sidebar:
                              type="primary" if st.session_state.page == key else "secondary"):
                     pindah(key)
     st.divider()
+    if st.button("Kembali ke halaman pembuka", key="menu_pembuka", icon=":material/arrow_back:", use_container_width=True):
+        st.session_state.masuk = False
+        st.rerun()
     st.markdown(f"""<div class="side-card"><small>Model aktif</small><br><b>{MODEL_LABELS[arch]}</b><br>
 {SCENARIO_LABELS[scenario]}<br><small>Arsip: {num(len(g_lab))} X-ray berlabel</small></div>
 <p style="font-size:.76rem;opacity:.8;margin:.8rem 0 0 0">Alat bantu pembanding kasus, bukan pengganti diagnosis dokter.</p>""",
