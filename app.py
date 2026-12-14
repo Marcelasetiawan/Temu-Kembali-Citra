@@ -673,7 +673,7 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {dis
 .pb-isi {position:relative; z-index:1; max-width:620px; padding:2.5rem 0;}
 .pb-label {display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#F4D27A;
   border:1px solid rgba(244,210,122,.45); border-radius:999px; padding:.3rem .8rem; margin-bottom:1.1rem;}
-.pb-isi h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(2rem, 3.4vw, 3.1rem); font-weight:700; line-height:1.12; margin:0 0 .8rem 0; padding:0;}
+.pb-isi h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(1.7rem, 2.5vw, 2.45rem); font-weight:700; line-height:1.18; margin:0 0 .8rem 0; padding:0;}
 .pb-isi h1 em {font-style:normal; color:#F4D27A;}
 .pb-isi p {color:rgba(255,255,255,.85); font-size:1.02rem; line-height:1.65; margin:0 0 1.6rem 0;}
 .pb-angka {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.8rem; max-width:560px;}
@@ -706,7 +706,7 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {dis
 <div class="pb-merek"><img src="{LOGO_URI}" alt="logo"><div><b>X-Ray Pneumonia</b><span>Temu Kembali Citra Anak</span></div></div>
 <div class="pb-isi">
 <div class="pb-label">CONTENT-BASED IMAGE RETRIEVAL</div>
-<h1>Temu Kembali Citra X-Ray Dada Anak untuk <em>Pneumonia Bakteri dan Virus</em></h1>
+<h1>Temu Kembali Citra X-Ray Dada Berbasis Konten untuk Pendukung Diagnosis <em>Pneumonia Bakteri dan Virus pada Anak</em> Menggunakan Fine-Tuning CNN dan Relevance Feedback</h1>
 <p>Cari kasus X-ray lama yang paling mirip beserta diagnosisnya sebagai pembanding bagi tenaga kesehatan.
 Dibangun dengan fine-tuning CNN (MobileNetV2, EfficientNet-B0, DenseNet121) dan relevance feedback Rocchio.</p>
 <div class="pb-angka">
@@ -823,7 +823,7 @@ def halaman_dashboard():
 - Klik tombol **Lihat …** pada tiap kotak untuk membuka halaman yang lebih rinci.""")
     s = baca_split()
     st.markdown(f"""<div class="hero"><div class="hero-label">CONTENT-BASED IMAGE RETRIEVAL · PNEUMONIA ANAK</div>
-<h1>Temu kembali citra X-ray dada anak untuk membedakan <em>pneumonia bakteri</em> dan <em>pneumonia virus</em></h1>
+<h1>Temukan kasus X-ray dada anak yang paling mirip: <em>normal</em>, <em>pneumonia bakteri</em>, atau <em>pneumonia virus</em></h1>
 <p>Sistem ini mencari X-ray lama yang paling mirip dengan X-ray yang diperiksa, lengkap dengan diagnosisnya, sebagai
 pembanding bagi tenaga kesehatan. Tersedia {len(TERSEDIA)} model CNN hasil <i>fine-tuning</i> dari bobot ImageNet,
 dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
