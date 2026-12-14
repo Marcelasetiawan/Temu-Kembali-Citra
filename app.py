@@ -197,7 +197,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-t
   border-bottom:1px solid rgba(244,210,122,.25);}
 .brand-logo {width:58px; height:58px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.45),
   0 6px 16px rgba(0,0,0,.3);}
-.brand b {font-family:'Playfair Display', Georgia, serif; font-size:1.22rem; white-space:nowrap; font-weight:700; letter-spacing:.01em;}
+.brand b {font-family:'Playfair Display', Georgia, serif; font-size:1.1rem; white-space:nowrap; font-weight:700; letter-spacing:.01em;}
 .brand span {font-size:.85rem; color:#F4D27A !important;}
 .side-label {font-size:.7rem; font-weight:800; letter-spacing:.08em; opacity:.8; margin:0; padding:.9rem 0 .9rem .2rem; line-height:1;}
 /* kelompok menu yang bisa dilipat: nama kelompok + panah kecil */
@@ -240,7 +240,12 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
   .tb .topbar {flex-direction:column; align-items:flex-start; gap:.8rem;}
   .tb .topbar h2 {font-size:1.6rem;}
 }
-/* tombol panah tutup sidebar (di dalam sidebar gelap) */
+/* tombol panah tutup sidebar (di dalam sidebar gelap).
+   Logo + nama aplikasi dinaikkan sebaris dengan tombol ini, jadi tombol harus berada di lapisan paling atas
+   dan kotak .brand tidak boleh menangkap klik; tanpa ini klik jatuh ke logo dan sidebar tidak bisa ditutup. */
+[data-testid="stSidebarHeader"], [data-testid="stSidebarCollapseButton"] {position:relative; z-index:20;}
+.brand {pointer-events:none;}
+[data-testid="stSidebarCollapseButton"] {display:block !important; visibility:visible !important;}
 [data-testid="stSidebarCollapseButton"] button {
   background:rgba(255,255,255,.12); border:1px solid rgba(244,210,122,.45); border-radius:10px;
   width:2.3rem; height:2.3rem; display:flex; align-items:center; justify-content:center; transition:background .15s;}
