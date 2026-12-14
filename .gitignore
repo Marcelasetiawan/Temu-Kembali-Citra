@@ -7,6 +7,12 @@ __pycache__/
 # Skrip pembuat dokumen (bukan kode penelitian)
 tools/
 
+# Versi lama (skrip .py dan hasil pelatihan pertama); sudah diganti oleh folder codeocean/
+/src/
+/notebook/
+/outputs/
+/data/
+
 # Dataset asli (±1,2 GB) dan cache citra hasil pra-proses (±470 MB);
 # unduh dataset dari Kaggle/Mendeley lalu jalankan src/prepare_data.py
 data pneumonia/

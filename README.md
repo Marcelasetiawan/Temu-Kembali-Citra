@@ -58,26 +58,29 @@ flowchart LR
 ## 2. Hasil utama
 
 Diuji pada 915 X-ray data uji yang dibagi **per pasien**; nilai adalah rata-rata 3 kali pelatihan (seed 42, 7, 123).
-Model terbaik dipilih berdasarkan *macro F1* data **validasi**: **DenseNet121 + augmentasi (Skenario 2)**.
+Model terbaik dipilih berdasarkan *macro F1* data **validasi** (data uji tidak dipakai memilih):
+**DenseNet121 + CLAHE + augmentasi (Skenario 3)**, macro F1 validasi 84,5%.
 
 | Ukuran | Hasil |
 |---|---|
-| Akurasi 3 kelas | 80,9% |
-| Macro F1 3 kelas | 81,2 ± 0,9% |
-| mAP temu kembali | 81,7 ± 2,1% (fitur pretrained tanpa fine-tuning: 52,5%) |
-| P@10 tanpa → dengan 2 putaran relevance feedback | 80,3% → 88,1% |
-| mAP tanpa → dengan 2 putaran relevance feedback | 81,7% → 85,7% |
-| Normal vs pneumonia (pembanding Saranya & Chinnadurai, 2025) | presisi 98,7%, recall 97,7%, F1 98,2% |
+| Akurasi 3 kelas | 80,6 ± 1,7% |
+| Macro F1 3 kelas | 80,8 ± 1,0% |
+| mAP temu kembali | 83,7 ± 2,3% (fitur pretrained tanpa fine-tuning: 52,5%) |
+| P@10 tanpa → dengan 2 putaran relevance feedback | 80,3% → 86,3% |
+| mAP tanpa → dengan 2 putaran relevance feedback | 83,7% → 87,6% |
+| Normal vs pneumonia (pembanding Saranya & Chinnadurai, 2025) | akurasi 97,7%, presisi 99,0%, recall 97,9%, F1 98,5% |
 
 Hasil semua kombinasi (macro F1 uji, rata-rata 3 seed):
 
 | Model | Skenario 1 (Original) | Skenario 2 (Augmentasi) | Skenario 3 (CLAHE + Augmentasi) |
 |---|---|---|---|
-| MobileNetV2 | 80,4% | 80,3% | 80,2% |
-| EfficientNet-B0 | 79,4% | 80,1% | 80,9% |
-| DenseNet121 | 79,8% | **81,2%** | 79,5% |
+| MobileNetV2 | 80,2% | 80,3% | 79,8% |
+| EfficientNet-B0 | 79,5% | 82,0% | 80,5% |
+| DenseNet121 | 80,5% | 80,5% | **80,8%** ⭐ |
 
-Rincian lengkap ada di `outputs/summary_overall.csv`, `outputs/summary_per_class.csv`, dan folder `outputs/extra/`.
+⭐ = model terbaik menurut data validasi. Selisih antarkombinasi kecil (sekitar 1–2 poin, setara simpangan baku
+antar-seed). Semua angka di atas berasal dari notebook di [`codeocean/code/`](codeocean/code/); rinciannya ada di
+folder [`codeocean/results/extra/`](codeocean/results/extra/).
 
 ## 3. Mencoba aplikasi tanpa instalasi
 
@@ -132,7 +135,7 @@ Halaman utama untuk mencari kasus mirip dari **satu** X-ray.
 | Bagian | Fungsi |
 |---|---|
 | **1 · X-ray** | Pilih **Pilih contoh foto** (12 X-ray data uji, diagnosis aslinya ikut ditampilkan) atau **Unggah file sendiri** (JPG/JPEG/PNG, X-ray dada anak tampak depan). |
-| **Model** | Pilih model CNN dan skenario. Bawaan: DenseNet121 Skenario 2 ⭐. Kesembilan kombinasi bisa dipilih; mengganti model memulai pencarian baru. |
+| **Model** | Pilih model CNN dan skenario. Bawaan: model terbaik ⭐ (DenseNet121 Skenario 3). Kesembilan kombinasi bisa dipilih; mengganti model memulai pencarian baru. |
 | **Pengaturan** | Jumlah foto yang ditampilkan (5–20) dan bobot Rocchio α, β, γ. Sebaiknya biarkan nilai bawaan. |
 | **2 · Perkiraan sistem** | X-ray setelah pra-proses, persentase keyakinan model untuk tiap kelas, dan berapa dari kasus termirip yang diagnosisnya sama. |
 | **3 · Kasus paling mirip** | Foto dari arsip, urut dari yang paling mirip, lengkap dengan diagnosis dan nilai kemiripan (mendekati 1 = sangat mirip). |
@@ -237,31 +240,32 @@ Judul penelitian, cara kerja sistem dalam 4 langkah, dan sumber utama (dataset, 
 ## 5. Struktur folder
 
 ```
-├── app.py                     aplikasi dashboard Streamlit
+├── app.py                     aplikasi dashboard Streamlit (membaca hasil dari codeocean/results)
 ├── requirements.txt           library untuk dashboard (PyTorch CPU; dipakai Streamlit Cloud)
-├── requirements-gpu.txt       library untuk pelatihan & notebook (PyTorch CUDA 12.4)
+├── requirements-gpu.txt       library untuk menjalankan notebook dengan GPU (PyTorch CUDA 12.4)
 ├── .streamlit/config.toml     tema warna dan pengaturan server Streamlit
 ├── assets/                    logo aplikasi (logo.svg dan logo.png)
-├── src/                       kode penelitian (lihat bagian 7)
-├── notebook/                  versi notebook dari seluruh alur (01–04) beserta keluarannya
-├── data/
-│   ├── splits.csv             pembagian data per pasien (latih/validasi/uji) yang dipakai
-│   ├── split_summary.csv      jumlah citra dan pasien per bagian
-│   ├── splits_*.csv           pembagian untuk eksperimen pendukung
-│   └── demo/                  gambar ringan untuk dashboard online (contoh + galeri arsip)
-├── outputs/
-│   ├── runs/<skenario>__<model>[__seedN]/   hasil tiap pelatihan (metrik, kurva, confusion matrix)
-│   ├── extra/                 hasil eksperimen pendukung (3 seed, pretrained, kebocoran, RF, dll.)
-│   ├── figures/               gambar untuk laporan
-│   ├── summary_overall.csv    ringkasan semua model
-│   ├── summary_per_class.csv  ringkasan per kelas
-│   └── best_run.json          model terbaik yang dipakai dashboard
+├── codeocean/                 kode penelitian (notebook) dan hasilnya; juga isi capsule Code Ocean
+│   ├── code/
+│   │   ├── 00_Fungsi_Bersama.ipynb             pengaturan dan semua fungsi (model, pelatihan, evaluasi, Rocchio)
+│   │   ├── 01_Persiapan_Data.ipynb             label, hapus duplikat, pembagian per pasien, cache citra
+│   │   ├── 02_Pelatihan_Model.ipynb            fine-tuning 27 model dan pemilihan model terbaik
+│   │   ├── 03_Evaluasi_dan_Temu_Kembali.ipynb  evaluasi model terbaik dan relevance feedback
+│   │   ├── 04_Eksperimen_Pendukung.ipynb       pretrained, kebocoran data, Saranya, Benmalek, folder bawaan
+│   │   ├── run                                 script Code Ocean: menjalankan notebook 01 → 04
+│   │   └── requirements.txt                    library untuk Code Ocean
+│   └── results/
+│       ├── data/              pembagian data, ringkasannya, dan gambar demo untuk dashboard online
+│       ├── runs/<skenario>__<model>[__seedN]/   hasil tiap pelatihan
+│       ├── extra/             rangkuman 3 seed dan hasil eksperimen pendukung
+│       ├── figures/           gambar untuk laporan dan dashboard
+│       └── best_run.json      model terbaik yang dipakai dashboard
 ├── contoh_foto_uji/           15 X-ray untuk mencoba dashboard
 ├── docs/tampilan/             tangkapan layar dashboard untuk README ini
 └── referensi/referensi.bib    daftar pustaka (BibTeX)
 ```
 
-Isi folder satu run di `outputs/runs/`:
+Isi folder satu run di `codeocean/results/runs/`:
 
 | File | Isi |
 |---|---|
@@ -274,8 +278,8 @@ Isi folder satu run di `outputs/runs/`:
 | `curves.png`, `confusion_matrix.png` | grafik kurva pelatihan dan confusion matrix |
 
 Bobot `best.pt` dan `gallery.npz` hanya disertakan untuk **9 run yang dipakai dashboard**: untuk tiap kombinasi
-model × skenario, seed dengan macro F1 validasi tertinggi (±210 MB). Bobot run lain tidak diunggah karena besar,
-tetapi semua metriknya tetap ada di `outputs/`.
+model × skenario, seed dengan macro F1 validasi tertinggi (±240 MB). Bobot run lain tidak diunggah karena besar,
+tetapi semua metriknya tetap ada di `codeocean/results/`.
 
 ## 6. Menjalankan dashboard di komputer sendiri
 
@@ -307,8 +311,11 @@ Dashboard terbuka di <http://localhost:8501>.
 
 - Pemantauan file dimatikan (`fileWatcherType = "none"` di `.streamlit/config.toml`) supaya aplikasi tidak error di
   Streamlit Cloud. Akibatnya, setiap kali `app.py` diubah, hentikan server (**Ctrl + C**) lalu jalankan lagi.
-- Jika folder `data/cache/` ada (hasil `prepare_data.py`), dashboard memakai gambar dari sana. Jika tidak, dashboard
-  memakai gambar ringan di `data/demo/`. Embedding tetap dari `gallery.npz`, jadi hasil pencariannya sama.
+- Semua angka, model, dan gambar di dashboard dibaca dari `codeocean/results/`. Jika notebook dijalankan ulang,
+  dashboard ikut berubah tanpa mengubah `app.py`.
+- Jika folder `codeocean/results/cache/` ada (hasil notebook 01), dashboard memakai gambar dari sana. Jika tidak,
+  dashboard memakai gambar ringan di `codeocean/results/data/demo/`. Embedding tetap dari `gallery.npz`, jadi hasil
+  pencariannya sama.
 
 ### Deploy ke Streamlit Community Cloud
 
@@ -322,12 +329,13 @@ Dashboard terbuka di <http://localhost:8501>.
 ### 7.1 Instal library (dengan GPU)
 
 Disarankan memakai GPU NVIDIA. Penelitian ini memakai RTX 4050 Laptop 6 GB; pelatihan 27 model memakan waktu sekitar
-2 jam.
+3 jam, ditambah ±30 menit untuk eksperimen pendukung.
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu124
+pip install jupyter
 ```
 
 ### 7.2 Unduh dataset
@@ -342,49 +350,39 @@ data pneumonia/chest_xray/val/NORMAL/        val/PNEUMONIA/
 data pneumonia/chest_xray/test/NORMAL/       test/PNEUMONIA/
 ```
 
-### 7.3 Jalankan skrip
+### 7.3 Jalankan notebook
 
-Semua perintah dijalankan dari folder `src/`:
+Seluruh penelitian ada dalam notebook di folder `codeocean/code/`. Buka notebook di Jupyter atau VS Code, lalu
+jalankan **berurutan** (Run All). Notebook 00 tidak perlu dijalankan sendiri, karena dipanggil otomatis oleh
+notebook lain lewat `%run 00_Fungsi_Bersama.ipynb`.
 
-```bash
-cd src
-```
-
-| Urutan | Perintah | Fungsi | Hasil |
+| Urutan | Notebook | Isi | Hasil di `codeocean/results/` |
 |---|---|---|---|
-| 1 | `python prepare_data.py` | Memberi label 3 kelas dari nama file, menghapus 32 duplikat, membagi data per pasien 70/15/15, membuat cache gambar 256×256 (asli dan CLAHE) | `data/splits.csv`, `data/split_summary.csv`, `data/cache/` |
-| 2 | `python run_all.py` | Melatih dan mengevaluasi 3 model × 3 skenario (seed 42); run yang sudah ada dilewati | `outputs/runs/`, `outputs/summary_*.csv` |
-| 3 | `python extra_experiments.py` | Pengulangan seed 7 dan 123, fitur pretrained tanpa fine-tuning, uji kebocoran data | `outputs/extra/seed_*.csv`, `pretrained_retrieval.csv`, `leakage_*` |
-| 4 | `python relevance_feedback.py` | Evaluasi Rocchio 0, 1, dan 2 putaran | `outputs/extra/relevance_feedback*.csv` |
-| 5 | `python binary_comparison.py` | Tugas normal vs pneumonia (pembanding Saranya & Chinnadurai) | `outputs/extra/binary_comparison.csv` |
-| 6 | `python reproduce_benmalek.py` | Menjalankan ulang protokol Benmalek dkk. (2025) | `outputs/extra/benmalek_protocol.csv` |
-| 7 | `python official_split.py` | Percobaan tambahan dengan folder bawaan Kaggle | `outputs/extra/official_split.csv` |
-| 8 | `python figures.py`, `python report_figures.py`, `python diagrams.py` | Gambar untuk laporan | `outputs/figures/` |
-| 9 | `python make_demo_images.py` | Gambar ringan untuk dashboard online | `data/demo/` |
+| – | `00_Fungsi_Bersama.ipynb` | Pengaturan penelitian dan semua fungsi: dataset, model, pelatihan, evaluasi klasifikasi, evaluasi temu kembali, Rocchio | – |
+| 1 | `01_Persiapan_Data.ipynb` | Label 3 kelas dari nama file, hapus 32 duplikat, pembagian per pasien 70/15/15, cache citra 256×256 (asli dan CLAHE), gambar contoh data dan rancangan penelitian | `data/`, `cache/`, `figures/` |
+| 2 | `02_Pelatihan_Model.ipynb` | Fine-tuning 3 CNN × 3 skenario × 3 seed (27 model), rangkuman 3 seed, pemilihan model terbaik, gambar arsitektur dan perbandingan skenario | `runs/`, `extra/seed_*.csv`, `best_run.json` |
+| 3 | `03_Evaluasi_dan_Temu_Kembali.ipynb` | Confusion matrix, metrik klasifikasi dan temu kembali model terbaik, contoh hasil temu kembali, relevance feedback Rocchio, gambar demo untuk dashboard online | `extra/relevance_feedback*.csv`, `data/demo/` |
+| 4 | `04_Eksperimen_Pendukung.ipynb` | Fitur pretrained tanpa fine-tuning, uji kebocoran data, tugas dua kelas (Saranya), reproduksi Benmalek, folder bawaan Kaggle | `extra/` |
 
-Melatih atau mengevaluasi satu kombinasi saja:
+Catatan:
 
-```bash
-python train.py --scenario s2_augment --model densenet121          # opsi: --epochs 20 --batch 32 --lr 1e-4
-python evaluate.py --scenario s2_augment --model densenet121
-```
+- Run yang sudah selesai (ada `metrics.json`) dilewati, jadi notebook 02 bisa dilanjutkan bila terhenti. Untuk melatih
+  ulang dari nol, hapus folder `codeocean/results/runs/`.
+- Pelatihan memakai `cudnn.deterministic = True` dan seed tetap, sehingga hasilnya dapat diulang dengan angka yang sama
+  pada perangkat yang sama.
+- Nama skenario: `s1_original`, `s2_augment`, `s3_clahe_augment`. Nama model: `mobilenet_v2`, `efficientnet_b0`,
+  `densenet121`.
 
-Nama skenario: `s1_original`, `s2_augment`, `s3_clahe_augment`. Nama model: `mobilenet_v2`, `efficientnet_b0`,
-`densenet121`.
+### 7.4 Menjalankan di Code Ocean
 
-### 7.4 Versi notebook
+Folder `codeocean/` sudah disusun mengikuti aturan capsule Code Ocean:
 
-Folder `notebook/` berisi alur yang sama dalam bentuk Jupyter Notebook, lengkap dengan keluarannya:
-
-| Notebook | Isi |
-|---|---|
-| `01_Persiapan_Data.ipynb` | Label 3 kelas, hapus duplikat, pembagian per pasien, contoh citra dan efek CLAHE |
-| `02_Pelatihan_Model.ipynb` | Fine-tuning 3 CNN × 3 skenario × 3 seed |
-| `03_Evaluasi_dan_Temu_Kembali.ipynb` | Confusion matrix, metrik klasifikasi dan temu kembali, contoh relevance feedback |
-| `04_Eksperimen_Pendukung.ipynb` | Fitur pretrained, kebocoran data, 3 seed, pembanding Saranya dan Benmalek, relevance feedback |
-
-Pelatihan ulang dimatikan secara bawaan (`JALANKAN_PELATIHAN = False`), sehingga notebook membaca hasil yang sudah
-tersimpan dan angkanya sama dengan laporan. Ubah menjadi `True` untuk melatih ulang.
+1. Unggah isi `codeocean/code/` ke folder **code** capsule.
+2. Lampirkan dataset `chest_xray` ke folder **data** capsule (notebook mencari folder yang berisi `train/` dan `test/`).
+3. Di menu **Environment**, tambahkan library dari `codeocean/code/requirements.txt`. Pilih mesin dengan GPU agar
+   pelatihan tidak terlalu lama.
+4. Klik **Reproducible Run**. Script `run` menjalankan notebook 01 → 04, dan notebook yang sudah dijalankan beserta
+   semua hasilnya tersimpan di folder **results**.
 
 ## 8. Detail metode
 
@@ -432,15 +430,14 @@ tersimpan dan angkanya sama dengan laporan. Ubah menjadi `True` untuk melatih ul
 
 ### Percobaan tambahan: folder bawaan Kaggle
 
-Proposed model juga dilatih pada folder `train` bawaan dan diuji pada folder `test` bawaan (`src/official_split.py`,
-satu seed). Hasilnya akurasi 83,5%, macro F1 82,5%, dan mAP 82,2%, hampir sama dengan hasil utama. Namun 290 dari 618
-citra uji (47%) berasal dari nomor pasien yang juga ada di folder `train`, sehingga penelitian ini memakai pembagian
-per pasien.
+Konfigurasi proposed model juga dilatih pada folder `train` bawaan dan diuji pada folder `test` bawaan (notebook 04,
+seed 42). Hasilnya akurasi 89,8%, macro F1 89,0%, dan mAP 74,7%. Namun 290 dari 618 citra uji (47%) berasal dari
+nomor pasien yang juga ada di folder `train`, sehingga penelitian ini memakai pembagian per pasien.
 
 ## 9. Batasan
 
-- Membedakan **pneumonia bakteri dan virus** masih sulit: F1 kelas virus sekitar 60–70%, sedangkan kelas normal
-  sekitar 93–95%. Kesalahan terbanyak adalah bakteri dan virus yang tertukar.
+- Membedakan **pneumonia bakteri dan virus** masih sulit: F1 kelas virus sekitar 65–69%, sedangkan kelas normal
+  sekitar 94–96% (9 model yang dipakai dashboard). Kesalahan terbanyak adalah bakteri dan virus yang tertukar.
 - Data berasal dari **satu rumah sakit** (Guangzhou Women and Children's Medical Center) dengan pasien anak usia
   1–5 tahun, sehingga hasil pada X-ray dari alat, rumah sakit, atau kelompok usia lain bisa berbeda.
 - Sistem tidak menolak gambar yang bukan X-ray dada; pengguna harus memastikan sendiri foto yang diunggah sesuai.
@@ -456,5 +453,5 @@ per pasien.
 
 Daftar lengkap ada di [`referensi/referensi.bib`](referensi/referensi.bib).
 
-Gambar X-ray di `data/demo/` dan `contoh_foto_uji/` berasal dari dataset Kermany dkk. (Mendeley Data, lisensi
+Gambar X-ray di `codeocean/results/data/demo/` dan `contoh_foto_uji/` berasal dari dataset Kermany dkk. (Mendeley Data, lisensi
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

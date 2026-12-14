@@ -1389,7 +1389,7 @@ def halaman_skenario():
     p = RING.pivot(index="Model", columns="Skenario", values="Macro F1 mean").loc[URUT_MODEL, URUT_SKEN] * 100
     d12 = p[URUT_SKEN[1]] - p[URUT_SKEN[0]]
     d23 = p[URUT_SKEN[2]] - p[URUT_SKEN[1]]
-    tanda = lambda v: ("+" if v >= 0 else "−") + kom(abs(v)) + " poin"
+    tanda = lambda v: ("" if round(v, 1) == 0 else "+" if v > 0 else "−") + kom(abs(v)) + " poin"
     rata_sk = p.mean()
     sk_top = rata_sk.idxmax()
     baris_kartu([
@@ -1420,12 +1420,12 @@ def halaman_skenario():
         st.altair_chart(gaya(titik + galat, 300), use_container_width=True, theme=None)
     with card(kanan, "rose"):
         judul_kartu("Selisih macro F1 (poin)", "S1 → S2 = efek augmentasi; S2 → S3 = efek CLAHE")
-        st.dataframe(pd.DataFrame({"Model": URUT_MODEL, "Augmentasi (S1 → S2)": d12.values,
-                                   "CLAHE (S2 → S3)": d23.values}),
+        st.dataframe(pd.DataFrame({"Model": URUT_MODEL, "Augmentasi (S1 → S2)": d12.values.round(1) + 0.0,
+                                   "CLAHE (S2 → S3)": d23.values.round(1) + 0.0}),
                      use_container_width=True, hide_index=True,
                      column_config={c: st.column_config.NumberColumn(format="%+.1f") for c in
                                     ["Augmentasi (S1 → S2)", "CLAHE (S2 → S3)"]})
-        sel = lambda v: ("+" if v >= 0 else "−") + kom(abs(v))
+        sel = lambda v: ("" if round(v, 1) == 0 else "+" if v > 0 else "−") + kom(abs(v))
         naik = [f"{m} ({sel(d23[m])})" for m in URUT_MODEL if d23[m] > 0]
         turun = [f"{m} ({sel(d23[m])})" for m in URUT_MODEL if d23[m] <= 0]
         maks_sel = max(d12.abs().max(), d23.abs().max())
