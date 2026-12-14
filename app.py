@@ -118,8 +118,9 @@ IKON = {
 }
 
 # Warna latar kartu (seperti dashboard contoh): nama -> (latar, bingkai)
-TINT = {"rose": ("#FBF1F3", "#EFD2D9"), "slate": ("#F2F4F7", "#D9DEE6"), "gold": ("#FBF6EC", "#EEDFBF"),
-        "teal": ("#EEF6F4", "#CFE3DE"), "white": ("rgba(255,255,255,.94)", "#EBCFD5")}
+# Semua kartu memakai satu warna (krem hangat + bingkai marun muda) agar tampilan seragam.
+_KREM = ("rgba(255,251,247,.96)", "#EAD7CC")
+TINT = {n: _KREM for n in ("rose", "slate", "gold", "teal", "white")}
 
 
 def _sel(kelas):
@@ -160,8 +161,10 @@ st.markdown("""
     url("__MOTIF__") 0 0/120px 120px,
     linear-gradient(160deg,#F8EFEA 0%,#F3E4E0 55%,#EFDCD9 100%);
   background-attachment:fixed;}
+html {font-size:17px;}
 [data-testid="stHeader"] {background:transparent;}
-[data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#7B1C2E !important;}
+/* ikon toolbar (pojok kanan atas) berada di atas pita header marun, jadi putih */
+[data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#FFFFFF !important;}
 /* jarak atas memberi ruang untuk toolbar Streamlit (Share, menu) di pojok kanan atas */
 .block-container {padding:3.6rem clamp(1rem, 3vw, 3rem) 3rem; max-width:100%;}
 .serif {font-family:'Playfair Display', Georgia, 'Times New Roman', serif;}
@@ -177,8 +180,9 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-t
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.15rem;}
 section[data-testid="stSidebar"] hr {border-color:rgba(255,255,255,.22); margin:.8rem 0;}
 section[data-testid="stSidebar"] .stButton button {
-  justify-content:flex-start; padding:.45rem .9rem; min-height:2.4rem; font-size:.93rem; font-weight:500;
-  border-radius:8px; border:none; box-shadow:none;}
+  justify-content:flex-start; padding:.6rem 1rem; min-height:2.9rem; font-weight:500;
+  border-radius:12px; border:none; box-shadow:none;}
+section[data-testid="stSidebar"] .stButton button p {font-size:1.02rem;}
 section[data-testid="stSidebar"] .stButton button[kind="secondary"],
 section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {background:transparent;}
 section[data-testid="stSidebar"] .stButton button[kind="secondary"]:hover,
@@ -189,49 +193,52 @@ section[data-testid="stSidebar"] .stButton button[kind="primary"] *,
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#7B1C2E !important;}
 /* logo + nama aplikasi dinaikkan sebaris dengan tombol panah tutup sidebar (kanan atas) */
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:0; margin-top:-68px;}
-.brand {display:flex; gap:12px; align-items:center; margin-bottom:1.1rem; padding:0 3rem .9rem 0; min-height:48px;
+.brand {display:flex; gap:14px; align-items:center; margin-bottom:1.1rem; padding:0 3rem 1.1rem 0; min-height:58px;
   border-bottom:1px solid rgba(244,210,122,.25);}
-.brand-logo {width:48px; height:48px; border-radius:13px; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.45),
+.brand-logo {width:58px; height:58px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.45),
   0 6px 16px rgba(0,0,0,.3);}
-.brand b {font-family:'Playfair Display', Georgia, serif; font-size:1.15rem; font-weight:700; letter-spacing:.01em;}
-.brand span {font-size:.76rem; color:#F4D27A !important;}
+.brand b {font-family:'Playfair Display', Georgia, serif; font-size:1.22rem; white-space:nowrap; font-weight:700; letter-spacing:.01em;}
+.brand span {font-size:.85rem; color:#F4D27A !important;}
 .side-label {font-size:.7rem; font-weight:800; letter-spacing:.08em; opacity:.8; margin:0; padding:.9rem 0 .9rem .2rem; line-height:1;}
 /* kelompok menu yang bisa dilipat: nama kelompok + panah kecil */
 section[data-testid="stSidebar"] [data-testid="stExpander"] details {border:none; background:transparent; border-radius:0;}
 section[data-testid="stSidebar"] [data-testid="stExpander"] summary {padding:.75rem .2rem .35rem .2rem;
   justify-content:flex-start; gap:.3rem; width:fit-content;}
 section[data-testid="stSidebar"] [data-testid="stExpander"] summary > span {flex:none; width:auto;}
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary p {font-size:.7rem; font-weight:800;
-  letter-spacing:.08em; opacity:.85;}
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary p {font-size:.8rem; font-weight:800;
+  letter-spacing:.1em; color:#F4D27A !important;}
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary svg {color:#F4D27A !important;}
 section[data-testid="stSidebar"] [data-testid="stExpander"] summary svg {width:1rem; height:1rem; opacity:.85;}
 section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover p,
 section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover svg {opacity:1; color:#FFFFFF; fill:#FFFFFF;}
 section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {padding:0 0 .2rem 0;}
 section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {gap:.15rem;}
-.side-card {border:1px solid rgba(244,210,122,.3); background:rgba(255,255,255,.06); border-radius:12px;
-  padding:.85rem 1rem; font-size:.85rem; line-height:1.55;}
-.side-card small {opacity:.75;} .side-card b {font-size:.98rem;}
+.side-card {border:1px solid rgba(244,210,122,.3); background:rgba(255,255,255,.06); border-radius:14px;
+  padding:1rem 1.15rem; font-size:.92rem; line-height:1.6;}
+.side-card small {opacity:.75;} .side-card b {font-size:1.1rem; color:#F4D27A !important;}
 
-/* ---------- header: kartu marun bersudut bulat ---------- */
-/* .tb = kartu; .topbar = isinya. Container query: tata letak menyesuaikan lebar kartu, bukan lebar jendela. */
-.tb {container-type:inline-size; container-name:pita; position:relative; overflow:hidden; margin:0 0 1.2rem 0;
-  border-radius:18px; padding:1.15rem 1.6rem; box-shadow:0 10px 26px rgba(74,15,28,.22);
-  background:radial-gradient(circle at 100% 0%, rgba(244,210,122,.22), transparent 260px),
-             linear-gradient(115deg,#4A0F1C 0%,#6E1628 55%,#8E2238 100%);}
+/* ---------- header: pita marun penuh selebar halaman, garis emas di bawahnya ---------- */
+/* margin negatif menghapus padding .block-container agar pita menempel ke tepi atas, kiri, dan kanan.
+   padding atas besar memberi ruang untuk tombol panah sidebar dan toolbar Streamlit di atas pita. */
+.tb {container-type:inline-size; container-name:pita; position:relative; overflow:hidden;
+  margin:-4.6rem calc(-1 * clamp(1rem, 3vw, 3rem)) 1.6rem; padding:4.2rem clamp(1rem, 3vw, 3rem) 1.4rem;
+  border-bottom:3px solid #C8962E; box-shadow:0 8px 24px rgba(74,15,28,.18);
+  background:radial-gradient(circle at 100% 0%, rgba(244,210,122,.18), transparent 320px),
+             linear-gradient(100deg,#4A0F1C 0%,#6E1628 55%,#7E1A2F 100%);}
 .topbar {display:flex; justify-content:space-between; align-items:center; gap:1.5rem; position:relative;}
 .topbar > div:first-child {flex:1 1 auto; min-width:0;}
-.topbar h2 {margin:0; padding:0; font-family:'Playfair Display', Georgia, serif; font-size:1.75rem; font-weight:700;
-  color:#FFFFFF; line-height:1.2;}
-.topbar p {margin:.2rem 0 0 0; color:rgba(255,255,255,.85); font-size:.92rem;}
-.topbar .kanan {flex:none; display:flex; align-items:center; gap:.7rem; color:#FFFFFF; font-size:.8rem;
-  border:1px solid rgba(244,210,122,.45); background:rgba(255,255,255,.07); border-radius:999px;
-  padding:.4rem 1.1rem .4rem .45rem;}
-.topbar .kanan img {width:38px; height:38px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.5);}
-.topbar .kanan b {font-size:.88rem; display:block;}
+.topbar h2 {margin:0; padding:0; font-family:'Playfair Display', Georgia, serif; font-size:2.2rem; font-weight:700;
+  color:#FFFFFF; line-height:1.15;}
+.topbar p {margin:.3rem 0 0 0; color:rgba(255,255,255,.88); font-size:1rem;}
+.topbar .kanan {flex:none; display:flex; align-items:center; gap:.75rem; color:#FFFFFF; font-size:.88rem;
+  border:1px solid rgba(244,210,122,.55); background:rgba(255,255,255,.06); border-radius:999px;
+  padding:.5rem 1.3rem .5rem .55rem;}
+.topbar .kanan img {width:44px; height:44px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.5);}
+.topbar .kanan b {font-size:.95rem; display:block;}
 .topbar .kanan span {color:#F4D27A;}
 @container pita (max-width: 760px) {
-  .tb .topbar {flex-direction:column; align-items:flex-start; gap:.7rem;}
-  .tb .topbar h2 {font-size:1.4rem;}
+  .tb .topbar {flex-direction:column; align-items:flex-start; gap:.8rem;}
+  .tb .topbar h2 {font-size:1.6rem;}
 }
 /* tombol panah tutup sidebar (di dalam sidebar gelap) */
 [data-testid="stSidebarCollapseButton"] button {
@@ -241,14 +248,14 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 [data-testid="stSidebarCollapseButton"] button * {color:#FFFFFF !important;}
 /* tombol panah buka sidebar (di atas latar krem) */
 [data-testid="stSidebarCollapsedControl"] button {
-  background:#7B1C2E; border:1px solid #7B1C2E; border-radius:10px; width:2.3rem; height:2.3rem;
+  background:rgba(255,255,255,.12); border:1px solid rgba(244,210,122,.6); border-radius:10px; width:2.3rem; height:2.3rem;
   display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(74,15,28,.25);}
-[data-testid="stSidebarCollapsedControl"] button:hover {background:#951F36;}
+[data-testid="stSidebarCollapsedControl"] button:hover {background:rgba(255,255,255,.25);}
 [data-testid="stSidebarCollapsedControl"] button * {color:#FFFFFF !important;}
 
 /* ---------- kartu (container dengan penanda .card-marker) ---------- */
-""" + _sel("") + """ {border:1px solid #EBCFD5; border-radius:12px; padding:1rem 1.15rem;
-  background:rgba(255,255,255,.94); box-shadow:0 4px 14px rgba(94,18,34,.05);}
+""" + _sel("") + """ {border:1px solid #EAD7CC; border-radius:18px; padding:1.2rem 1.35rem;
+  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
 """ + CSS_KARTU + """
 [data-testid="stElementContainer"]:has(.card-marker) {display:none;}
 
@@ -269,7 +276,7 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 /* kolom yang berisi kartu turun ke baris baru bila layar sempit (tidak berdesakan) */
 [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .card-marker) {flex-wrap:wrap; row-gap:1rem;}
 [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has(.card-marker) {min-width:min(100%, 300px);}
-.card-title {font-weight:700; font-size:1.02rem; color:#2B1218; margin:0 0 .15rem 0;}
+.card-title {font-family:'Playfair Display', Georgia, serif; font-weight:700; font-size:1.3rem; color:#2B1218; margin:0 0 .2rem 0;}
 .card-sub {color:#7A5A61; font-size:.84rem; margin:0 0 .6rem 0;}
 
 /* ---------- hero ---------- */
@@ -279,36 +286,37 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
              url("__LATAR__") right center/cover no-repeat, #4A0F1C;}
 .hero-label, .hero small {display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#F4D27A;
   border:1px solid rgba(244,210,122,.5); border-radius:999px; padding:.35rem .9rem; margin-bottom:1rem;}
-.hero h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(1.6rem, 2.9vw, 2.6rem);
-  font-weight:700; line-height:1.18; margin:0 0 .8rem 0; padding:0; max-width:760px;}
+.hero h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(1.7rem, 3.1vw, 2.9rem);
+  font-weight:700; line-height:1.18; margin:0 0 .8rem 0; padding:0; max-width:880px;}
 .hero h1 em {font-style:normal; color:#F4D27A;}
-.hero p {margin:0 0 1.2rem 0; color:rgba(255,255,255,.86); max-width:640px; line-height:1.65;}
-.hero-angka {display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:.8rem; max-width:680px;}
+.hero p {margin:0 0 1.4rem 0; color:rgba(255,255,255,.88); max-width:680px; font-size:1.05rem; line-height:1.65;}
+.hero-angka {display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:.9rem; max-width:740px;}
 .hero-angka div {background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:14px;
   padding:.85rem 1rem; backdrop-filter:blur(4px);}
-.hero-angka b {display:block; font-size:1.6rem; font-weight:800; color:#FFFFFF; line-height:1.15;}
-.hero-angka span {font-size:.76rem; color:rgba(255,255,255,.78);}
+.hero-angka b {display:block; font-size:1.9rem; font-weight:800; color:#F4D27A; line-height:1.15;}
+.hero-angka span {font-size:.86rem; color:rgba(255,255,255,.78);}
 .hero-ket {position:absolute; right:1.6rem; bottom:1rem; font-size:.74rem; color:#F4D27A; opacity:.9;}
 .chip {display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(244,210,122,.45); color:#FFFFFF;
   font-size:.76rem; font-weight:700; padding:3px 10px; border-radius:999px; margin:0 .35rem .35rem 0;}
 
 /* ---------- kartu angka ---------- */
-.stat {border:1px solid #EBCFD5; border-radius:12px; padding:1rem 1.15rem; height:calc(100% - .9rem); margin-bottom:.9rem;}
+.stat {border:1px solid #EAD7CC; border-radius:20px; padding:1.4rem 1.6rem 1.5rem; height:calc(100% - .9rem); margin-bottom:.9rem;
+  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
 .stat-top {display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem;}
-.stat-label {color:#3B2228; font-size:.9rem; font-weight:700;}
-.stat-icon {width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex:none;}
-.stat-value {font-size:2rem; font-weight:800; color:#1F1114; margin:.2rem 0 0 0; line-height:1.15;}
-.stat-value.kecil {font-size:1.35rem; padding:.35rem 0 .2rem 0;}
-.stat-sub {color:#6B4A51; font-size:.82rem; margin:.15rem 0 .55rem 0;}
-.bar {height:6px; background:rgba(0,0,0,.07); border-radius:999px; overflow:hidden;}
-.bar div {height:100%; border-radius:999px;}
+.stat-label {color:#5A3A41; font-size:1rem; font-weight:600; padding-top:.2rem;}
+.stat-icon {width:54px; height:54px; border-radius:14px; background:#7B1C2E; display:flex; align-items:center; justify-content:center; flex:none;}
+.stat-value {font-size:2.5rem; font-weight:800; color:#1F1114; margin:.4rem 0 .1rem 0; line-height:1.1;}
+.stat-value.kecil {font-size:1.6rem; padding:.5rem 0 .3rem 0;}
+.stat-sub {color:#6B4A51; font-size:.92rem; margin:.2rem 0 .8rem 0;}
+.bar {height:8px; background:rgba(123,28,46,.10); border-radius:999px; overflow:hidden;}
+.bar div {height:100%; border-radius:999px; background:#7B1C2E;}
 [data-testid="stHorizontalBlock"]:has(.stat) {flex-wrap:wrap; row-gap:1rem;}
 [data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="column"],
-[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="stColumn"] {min-width:175px;}
+[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="stColumn"] {min-width:210px;}
 
 /* ---------- kotak angka kecil ---------- */
 .minis {display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:.8rem; margin:.4rem 0 1rem 0;}
-.mini {background:rgba(251,241,243,.95); border:1px solid #EBCFD5; border-radius:10px; padding:.75rem .95rem;}
+.mini {background:#F8EEE8; border:1px solid #EAD7CC; border-radius:10px; padding:.75rem .95rem;}
 .mini span {display:block; color:#4A2A31; font-size:.82rem;}
 .mini b {display:block; color:#7B1C2E; font-size:1.65rem; font-weight:800; line-height:1.2;}
 .mini i {font-style:normal; font-size:.74rem; background:rgba(123,28,46,.08); color:#7B1C2E; border-radius:4px; padding:1px 6px;}
@@ -324,15 +332,16 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 
 /* ---------- langkah cara kerja ---------- */
 .steps {display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:.8rem; margin-bottom:1rem;}
-.step {border:1px solid rgba(0,0,0,.07); border-radius:10px; padding:.85rem 1rem;}
-.step b {display:block; font-size:1.45rem; font-weight:800; line-height:1.1;}
+.step {border:1px solid #EAD7CC; border-radius:14px; padding:1rem 1.05rem; background:#F8EEE8;}
+.step b {display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%;
+  background:#7B1C2E; color:#FFFFFF; font-size:1rem; font-weight:800; margin-bottom:.5rem;}
 .step strong {display:block; color:#5E1222; margin:.2rem 0 .3rem 0;}
 .step p {margin:0; color:#5A3A41; font-size:.82rem; line-height:1.5;}
 
 /* ---------- kartu model ---------- */
 .models {display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:.8rem; margin-bottom:1rem;}
-.mcard {border:1px solid rgba(0,0,0,.07); border-radius:10px; padding:.9rem 1.05rem;}
-.mcard h4 {margin:0 0 .4rem 0; padding:0; font-size:1rem;}
+.mcard {border:1px solid #EAD7CC; border-radius:14px; padding:1rem 1.1rem; background:#F8EEE8;}
+.mcard h4 {margin:0 0 .4rem 0; padding:0; font-size:1.05rem; color:#7B1C2E;}
 .mcard ul {margin:0 0 .5rem 1rem; padding:0; font-size:.86rem; color:#3B2228;}
 .mcard p {margin:0; font-size:.8rem; color:#7A5A61;}
 
@@ -344,7 +353,7 @@ h3.judul {font-size:1.45rem; font-weight:800; color:#2B1218; margin:1.2rem 0 .3r
   border-bottom:2px solid rgba(123,28,46,.25);}
 
 @media (max-width: 900px) {
-  .stat-value {font-size:1.6rem;}
+  .stat-value {font-size:2rem;}
   .hero {background:linear-gradient(90deg, rgba(42,6,14,.95), rgba(42,6,14,.8)), url("__LATAR__") right center/cover, #4A0F1C;}
   .hero-ket {display:none;}
 }
@@ -555,11 +564,11 @@ def stat_card(label, value, sub, ikon, warna, persen, kecil=False):
     svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" '
            f'stroke-linecap="round" stroke-linejoin="round">{IKON[ikon]}</svg>')
     # latar dan bingkai = warna kartu yang dibuat transparan (akhiran hex 12 ≈ 7%, 40 ≈ 25%)
-    return (f'<div class="stat" style="background:linear-gradient({warna}12,{warna}12),#FFFFFF;border-color:{warna}40">'
-            f'<div class="stat-top"><div class="stat-label">{label}</div>'
-            f'<div class="stat-icon" style="background:{warna}">{svg}</div></div>'
+    # semua kartu angka satu warna (marun); parameter warna dibiarkan agar pemanggil lama tetap jalan
+    return (f'<div class="stat"><div class="stat-top"><div class="stat-label">{label}</div>'
+            f'<div class="stat-icon">{svg}</div></div>'
             f'<div class="stat-value{" kecil" if kecil else ""}">{value}</div><div class="stat-sub">{sub}</div>'
-            f'<div class="bar"><div style="width:{persen:.1f}%;background:{warna}"></div></div></div>')
+            f'<div class="bar"><div style="width:{persen:.1f}%"></div></div></div>')
 
 
 def baris_kartu(kartu, kolom=4):
@@ -833,7 +842,7 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
 <div class="hero-angka">
 <div><b>{num(s.loc['Total', 'Total'])}</b><span>X-ray dada anak</span></div>
 <div><b>{len(TERSEDIA)}</b><span>model CNN siap pakai</span></div>
-<div><b>{pct(TERBAIK['Macro F1 mean'])}</b><span>macro F1 {NAMA_TERBAIK}</span></div>
+<div><b>{pct(TERBAIK['Macro F1 mean'])}</b><span>macro F1 model terbaik</span></div>
 <div><b>{pct(TERBAIK['mAP mean'])}</b><span>mAP temu kembali</span></div>
 </div>
 <div class="hero-ket">Ilustrasi: X-ray dada · area pneumonia</div>
@@ -902,7 +911,7 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
                    ("#BE4B62", "Cari termirip", f"Embedding dibandingkan dengan {num(len(g_lab))} X-ray arsip memakai cosine similarity."),
                    ("#0F766E", "Umpan balik", "Pengguna menandai hasil yang cocok; kueri diperbaiki dengan algoritma Rocchio.")]
         st.markdown('<div class="steps">' + "".join(
-            f'<div class="step" style="background:{w}10"><b style="color:{w}">{i}</b><strong>{j}</strong><p>{p}</p></div>'
+            f'<div class="step"><b>{i}</b><strong>{j}</strong><p>{p}</p></div>'
             for i, (w, j, p) in enumerate(langkah, 1)) + "</div>", unsafe_allow_html=True)
 
     st.write("")
@@ -916,8 +925,7 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
         for i, m in enumerate(URUT_MODEL, 1):
             g = RING[RING["Model"] == m]
             top = g.loc[g["Macro F1 mean"].idxmax()]
-            w = WARNA_MODEL[m]
-            html += (f'<div class="mcard" style="background:{w}0D"><h4 style="color:{w}">{"I II III".split()[i - 1]}. {m}</h4>'
+            html += (f'<div class="mcard"><h4>{"I II III".split()[i - 1]}. {m}</h4>'
                      f'<ul><li>{info[m][0]}</li><li>{info[m][1]}</li><li>{info[m][2]}</li><li>bobot awal ImageNet</li></ul>'
                      f'<p>Macro F1 uji tertinggi: <b>{pct(top["Macro F1 mean"])}</b> ({SKEN_PENDEK[top["Skenario"]]})</p></div>')
         st.markdown(f'<div class="models">{html}</div>', unsafe_allow_html=True)
