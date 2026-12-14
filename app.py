@@ -343,6 +343,48 @@ def hasil_run(scen, arch, tag):
     return cm, per, hist
 
 
+@st.cache_data
+def config_run(scen, arch, tag):
+    """Pengaturan pelatihan yang tersimpan saat model dilatih (config.json)."""
+    return json.loads((run_dir(scen, arch, tag) / "config.json").read_text())
+
+
+@st.cache_data
+def info_data():
+    """Ringkasan pembersihan data yang disimpan oleh src/prepare_data.py."""
+    return json.loads((DATA_DIR / "prepare_info.json").read_text())
+
+
+@st.cache_resource
+def info_arsitektur():
+    """Jumlah parameter, panjang embedding, dan dropout dihitung langsung dari arsitektur model."""
+    hasil = {}
+    for arch_ in MODEL_LABELS:
+        m = RetrievalNet(arch_, pretrained=False)
+        hasil[MODEL_LABELS[arch_]] = {"param": sum(p.numel() for p in m.parameters()) / 1e6,
+                                      "embed": m.head[-1].in_features, "dropout": m.head[0].p}
+        del m
+    return hasil
+
+
+@st.cache_data
+def info_seed():
+    """Seed dan jumlah run pelatihan yang tercatat di seed_runs.csv."""
+    runs = pd.read_csv(OUT / "extra" / "seed_runs.csv")
+    return sorted(runs["seed"].unique().tolist(), key=lambda s: (s != 42, s)), len(runs)
+
+
+@st.cache_data
+def rentang_f1_kelas():
+    """Rentang F1 per kelas dari run yang dipakai aplikasi (min, max) dalam persen."""
+    per = []
+    for (scen, arch_), cfg in pilihan_model().items():
+        p = pd.read_csv(run_dir(scen, arch_, cfg["tag"]) / "per_class.csv").set_index("class")["f1"]
+        per.append(p)
+    df = pd.DataFrame(per) * 100
+    return {c: (df[c].min(), df[c].max()) for c in CLASSES}
+
+
 @st.cache_resource(max_entries=3)   # paling banyak 3 model di memori agar server gratis tidak kehabisan RAM
 def load_system(scenario, arch, tag):
     d = run_dir(scenario, arch, tag)
@@ -584,7 +626,7 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {dis
 Dibangun dengan fine-tuning CNN (MobileNetV2, EfficientNet-B0, DenseNet121) dan relevance feedback Rocchio.</p>
 <div class="pb-angka">
 <div><b>{num(s.loc['Total', 'Total'])}</b><span>X-ray dada anak</span></div>
-<div><b>9</b><span>model CNN siap pakai</span></div>
+<div><b>{len(TERSEDIA)}</b><span>model CNN siap pakai</span></div>
 <div><b>{pct(top['Macro F1 mean'])}</b><span>macro F1 model terbaik</span></div>
 </div></div>
 <div class="pb-kaki">© 2026 Informatika · Universitas Muhammadiyah Malang · Final Project Temu Kembali Citra</div>
@@ -707,6 +749,8 @@ yang di-<i>fine-tune</i> dari bobot ImageNet, dan hasil pencarian dapat diperbai
     t = s.loc["Total"]
     tot = t["Total"]
     terbaik = MODEL_LABELS[BEST["model"]]
+    seeds, n_runs = info_seed()
+    ars = info_arsitektur()
     baris_kartu([
         ("Total X-ray", num(tot), "dataset Kermany dkk. (2018)", "image", MARUN, 100),
         ("Normal", num(t["Normal"]), f"{kom(t['Normal'] / tot * 100)}% dari total", "shield", WARNA["Normal"],
@@ -717,7 +761,8 @@ yang di-<i>fine-tune</i> dari bobot ImageNet, dan hasil pencarian dapat diperbai
          t["Virus"] / tot * 100),
         ("Arsip pencarian", num(s.loc["train", "Total"]), f"data latih · {num(s.loc['train', 'Pasien'])} pasien",
          "archive", "#C8962E", s.loc["train", "Total"] / tot * 100),
-        ("Model dilatih", "27", "3 CNN × 3 skenario × 3 seed", "layers", "#475569", 100),
+        ("Model dilatih", num(n_runs), f"{RING['Model'].nunique()} CNN × {RING['Skenario'].nunique()} skenario × "
+         f"{len(seeds)} seed", "layers", "#475569", 100),
         ("Model terbaik", terbaik, f"{SKEN_PENDEK[TERBAIK['Skenario']]} · F1 validasi {pct(TERBAIK['Val Macro F1 mean'])}",
          "trophy", "#BE4B62", TERBAIK["Val Macro F1 mean"] * 100, True),
         ("Macro F1 uji terbaik", pct(TERBAIK["Macro F1 mean"]),
@@ -759,7 +804,8 @@ yang di-<i>fine-tune</i> dari bobot ImageNet, dan hasil pencarian dapat diperbai
         judul_kartu("Cara kerja sistem")
         langkah = [("#475569", "Input X-ray", "Unggah X-ray dada anak atau pilih contoh dari data uji."),
                    ("#C8962E", "Pra-proses", "Diubah ke abu-abu 256×256, lalu 224×224 untuk CNN. Skenario 3 diberi CLAHE."),
-                   ("#16A34A", "Ekstraksi ciri", "CNN hasil fine-tuning mengubah gambar menjadi embedding (1.024–1.280 angka)."),
+                   ("#16A34A", "Ekstraksi ciri", "CNN hasil fine-tuning mengubah gambar menjadi embedding "
+                    f"({num(min(a['embed'] for a in ars.values()))}–{num(max(a['embed'] for a in ars.values()))} angka)."),
                    ("#BE4B62", "Cari termirip", f"Embedding dibandingkan dengan {num(len(g_lab))} X-ray arsip memakai cosine similarity."),
                    ("#0F766E", "Umpan balik", "Pengguna menandai hasil yang cocok; kueri diperbaiki dengan algoritma Rocchio.")]
         st.markdown('<div class="steps">' + "".join(
@@ -769,9 +815,10 @@ yang di-<i>fine-tune</i> dari bobot ImageNet, dan hasil pencarian dapat diperbai
     st.write("")
     with card(warna="slate"):
         judul_kartu("Model yang digunakan")
-        info = {"MobileNetV2": ("2,2 juta parameter", "embedding 1.280", "Sandler dkk. (2018)"),
-                "EfficientNet-B0": ("4,0 juta parameter", "embedding 1.280", "Tan & Le (2019)"),
-                "DenseNet121": ("7,0 juta parameter", "embedding 1.024", "Huang dkk. (2017)")}
+        rujukan = {"MobileNetV2": "Sandler dkk. (2018)", "EfficientNet-B0": "Tan & Le (2019)",
+                   "DenseNet121": "Huang dkk. (2017)"}
+        info = {m: (f"{kom(ars[m]['param'])} juta parameter", f"embedding {num(ars[m]['embed'])}", rujukan[m])
+                for m in URUT_MODEL}
         html = ""
         for i, m in enumerate(URUT_MODEL, 1):
             g = RING[RING["Model"] == m]
@@ -1049,10 +1096,19 @@ DESKRIPSI = {
                     "Setiap lapisan menerima ciri dari semua lapisan sebelumnya (<i>dense connection</i>), sehingga ciri "
                     "dipakai ulang secara efisien. Banyak dipakai sebagai pengekstrak ciri pada CBIR medis."),
 }
-PARAM = {"MobileNetV2": (2.2, 1280), "EfficientNet-B0": (4.0, 1280), "DenseNet121": (7.0, 1024)}
+def ilmiah(x):
+    """0.0001 -> '1e-4'"""
+    m, e = f"{x:.0e}".split("e")
+    return f"{m}e{int(e)}"
 
 
 def halaman_model():
+    ars = info_arsitektur()
+    PARAM = {m: (ars[m]["param"], ars[m]["embed"]) for m in URUT_MODEL}
+    cfg = config_run(BEST["scenario"], BEST["model"], BEST["tag"])
+    dat = info_data()
+    seeds, _ = info_seed()
+    s = baca_split()
     topbar("Model yang dipakai", "Tiga CNN pretrained ImageNet, masing-masing di-fine-tune dengan tiga skenario data latih")
     petunjuk("""- **Kartu atas**: tiga arsitektur CNN beserta jumlah parameter dan panjang embedding-nya. Batang di bawah
   kartu = *macro F1* uji tertinggi model tersebut.
@@ -1064,36 +1120,41 @@ def halaman_model():
         g = RING[RING["Model"] == m]
         kartu.append((m, f"{kom(PARAM[m][0])} jt", f"parameter · embedding {num(PARAM[m][1])}", ik, w,
                       g["Macro F1 mean"].max() * 100))
-    kartu.append(("Skenario data latih", "3", "Original · Augmentasi · CLAHE + Aug", "sliders", "#BE4B62", 100))
+    kartu.append(("Skenario data latih", str(len(URUT_SKEN)), "Original · Augmentasi · CLAHE + Aug", "sliders", "#BE4B62", 100))
     baris_kartu(kartu)
     st.caption("Batang di bawah kartu model = macro F1 uji tertinggi model itu dari ketiga skenario.")
 
     with card(warna="teal"):
         judul_kartu("Skenario eksperimen")
         c = st.columns(3)
-        c[0].markdown("**Skenario 1 · Original**  \nModel dilatih dengan foto latih asli (4.030 foto), hanya diubah "
-                      "ukurannya menjadi 224×224.")
+        c[0].markdown(f"**Skenario 1 · Original**  \nModel dilatih dengan foto latih asli ({num(s.loc['train', 'Total'])} "
+                      "foto), hanya diubah ukurannya menjadi 224×224.")
         c[1].markdown("**Skenario 2 · Augmentasi**  \nSetiap epoch, foto latih diubah acak: diputar ±10°, digeser ±5%, "
                       "diperbesar/diperkecil 0,9–1,1×, terang dan kontras ±20%. Tidak dibalik kiri-kanan karena letak "
                       "jantung tidak simetris.")
         c[2].markdown("**Skenario 3 · CLAHE + Augmentasi**  \nSeperti Skenario 2, tetapi semua foto (latih, validasi, uji, "
-                      "dan kueri) diberi CLAHE (clip limit 2,0; grid 8×8) untuk menajamkan kontras lokal.")
-        st.caption("Ketiga skenario memakai data validasi (879 foto) dan data uji (915 foto) yang sama. "
-                   "Augmentasi hanya untuk data latih.")
+                      f"dan kueri) diberi CLAHE (clip limit {kom(dat['clahe_clip_limit'])}; grid "
+                      f"{dat['clahe_grid'][0]}×{dat['clahe_grid'][1]}) untuk menajamkan kontras lokal.")
+        st.caption(f"Ketiga skenario memakai data validasi ({num(s.loc['val', 'Total'])} foto) dan data uji "
+                   f"({num(s.loc['test', 'Total'])} foto) yang sama. Augmentasi hanya untuk data latih.")
 
     st.write("")
     with card(warna="gold"):
         judul_kartu("Konfigurasi pelatihan", "Sama untuk semua model dan skenario")
         konf = pd.DataFrame([
             ("Bobot awal", "ImageNet (transfer learning), seluruh lapisan ikut dilatih (fine-tuning)"),
-            ("Kepala klasifikasi", "Global Average Pooling → Dropout 0,3 → Dense 3 kelas"),
+            ("Kepala klasifikasi", f"Global Average Pooling → Dropout {kom(ars[URUT_MODEL[0]]['dropout'])} → "
+                                   f"Dense {len(CLASSES)} kelas"),
             ("Ukuran masukan", "224 × 224 piksel, abu-abu diulang 3 kanal, normalisasi ImageNet"),
-            ("Optimizer", "AdamW, learning rate 1e-4, weight decay 1e-4, scheduler cosine annealing"),
-            ("Batch · epoch", "32 · maksimum 20 epoch, early stopping (patience 5)"),
-            ("Loss", "Weighted cross-entropy (bobot kelas Normal 1,22 · Bakteri 0,70 · Virus 1,32)"),
+            ("Optimizer", f"{cfg['optimizer']}, learning rate {ilmiah(cfg['lr'])}, weight decay "
+                          f"{ilmiah(cfg['weight_decay'])}, scheduler {cfg['scheduler']}"),
+            ("Batch · epoch", f"{cfg['batch']} · maksimum {cfg['epochs_max']} epoch, early stopping "
+                              f"(patience {cfg['patience']})"),
+            ("Loss", "Weighted cross-entropy (bobot kelas " + " · ".join(
+                f"{LABEL_ID[c].replace('Pneumonia ', '')} {kom(w, 2)}" for c, w in zip(CLASSES, cfg["class_weights"])) + ")"),
             ("Pemilihan epoch & model", "Macro F1 data validasi tertinggi (data uji tidak dipakai memilih)"),
-            ("Pengulangan", "3 seed (42, 7, 123) untuk setiap kombinasi"),
-            ("Perangkat", "NVIDIA GeForce RTX 4050 Laptop 6 GB, PyTorch 2.5.1"),
+            ("Pengulangan", f"{len(seeds)} seed ({', '.join(map(str, seeds))}) untuk setiap kombinasi"),
+            ("Perangkat", cfg["device"]),
         ], columns=["Pengaturan", "Nilai"])
         st.dataframe(konf, use_container_width=True, hide_index=True)
 
@@ -1273,12 +1334,15 @@ def halaman_skenario():
     d12 = p[URUT_SKEN[1]] - p[URUT_SKEN[0]]
     d23 = p[URUT_SKEN[2]] - p[URUT_SKEN[1]]
     tanda = lambda v: ("+" if v >= 0 else "−") + kom(abs(v)) + " poin"
+    rata_sk = p.mean()
+    sk_top = rata_sk.idxmax()
     baris_kartu([
         ("Augmentasi (S1 → S2)", tanda(d12.mean()), "rata-rata perubahan macro F1 3 model", "sliders", "#7B1C2E",
          50 + d12.mean() * 10, True),
         ("CLAHE (S2 → S3)", tanda(d23.mean()), "rata-rata perubahan macro F1 3 model", "image", "#C8962E",
          50 + d23.mean() * 10, True),
-        ("Skenario terbaik", "Skenario 2", "macro F1 tertinggi untuk DenseNet121", "trophy", "#0F766E", 100, True),
+        ("Skenario terbaik", SKEN_PENDEK[sk_top], f"rata-rata macro F1 3 model {kom(rata_sk[sk_top])}%", "trophy",
+         "#0F766E", rata_sk[sk_top], True),
     ], kolom=3)
 
     kiri, kanan = st.columns([1.3, 1], gap="medium")
@@ -1288,12 +1352,13 @@ def halaman_skenario():
                         Sk=RING["Skenario"].map(SKEN_PENDEK))
         d["Bawah"], d["Atas"] = d["Nilai"] - d["Std"], d["Nilai"] + d["Std"]
         urut_sk = [SKEN_PENDEK[s] for s in URUT_SKEN]
+        y_min, y_maks = np.floor(d["Bawah"].min()) - 1, np.ceil(d["Atas"].max()) + 1
         dasar = alt.Chart(d).encode(x=alt.X("Sk:N", sort=urut_sk, title=None, axis=alt.Axis(labelAngle=0)),
                                     xOffset=alt.XOffset("Model:N", sort=URUT_MODEL),
                                     color=alt.Color("Model:N", scale=alt.Scale(domain=URUT_MODEL,
                                                                                range=list(WARNA_MODEL.values())), title=None))
         titik = dasar.mark_point(filled=True, size=90).encode(
-            y=alt.Y("Nilai:Q", scale=alt.Scale(domain=[74, 86]), title="Macro F1 (%)"),
+            y=alt.Y("Nilai:Q", scale=alt.Scale(domain=[float(y_min), float(y_maks)]), title="Macro F1 (%)"),
             tooltip=["Model", "Skenario", alt.Tooltip("Nilai:Q", format=".1f"), alt.Tooltip("Std:Q", format=".1f", title="± std")])
         galat = dasar.mark_rule(strokeWidth=2).encode(y="Bawah:Q", y2="Atas:Q")
         st.altair_chart(gaya(titik + galat, 300), use_container_width=True, theme=None)
@@ -1307,12 +1372,20 @@ def halaman_skenario():
         sel = lambda v: ("+" if v >= 0 else "−") + kom(abs(v))
         naik = [f"{m} ({sel(d23[m])})" for m in URUT_MODEL if d23[m] > 0]
         turun = [f"{m} ({sel(d23[m])})" for m in URUT_MODEL if d23[m] <= 0]
+        maks_sel = max(d12.abs().max(), d23.abs().max())
+        maks_std = RING["Macro F1 std"].max() * 100
+        if maks_sel <= 2 * maks_std:
+            penutup = (f"Selisih terbesar hanya {kom(maks_sel)} poin, tidak jauh dari simpangan baku antar-seed "
+                       f"(sampai {kom(maks_std)} poin), jadi perbedaan antarskenario kecil.")
+        else:
+            penutup = (f"Selisih terbesar {kom(maks_sel)} poin, jauh di atas simpangan baku antar-seed "
+                       f"(sampai {kom(maks_std)} poin), jadi skenario berpengaruh nyata.")
         st.markdown(f"""**Kesimpulan**
 - Augmentasi mengubah macro F1 antara {sel(d12.min())} dan {sel(d12.max())} poin; kenaikan terbesar pada
   {d12.idxmax()}.
 - CLAHE **tidak konsisten**: naik pada {', '.join(naik) or 'tidak ada model'}, tetapi turun pada
   {', '.join(turun) or 'tidak ada model'}.
-- Semua selisih masih lebih kecil dari 2 poin, setara simpangan baku antar-seed, jadi perbedaan antarskenario kecil.""")
+- {penutup}""")
 
     st.write("")
     with card(warna="white"):
@@ -1379,8 +1452,9 @@ def halaman_skenario():
             t = pd.concat([ref, t], ignore_index=True)
             st.dataframe(t, use_container_width=True, hide_index=True,
                          column_config={c: st.column_config.NumberColumn(format="%.1f") for c in t.columns[1:]})
-            st.caption("Saat protokol tersebut dijalankan ulang, akurasi yang diperoleh 83,4%, jauh di bawah 95,8% yang "
-                       "dilaporkan; metode penelitian ini memperoleh 83,6% pada pembagian yang sama.")
+            st.caption(f"Saat protokol tersebut dijalankan ulang, akurasi yang diperoleh {kom(bm['Akurasi'][0] * 100)}%, "
+                       f"di bawah {kom(ref['Akurasi'][0])}% yang dilaporkan; metode penelitian ini memperoleh "
+                       f"{kom(bm['Akurasi'][1] * 100)}% pada pembagian yang sama.")
 
 
 # ================================================================ halaman: umpan balik
@@ -1446,13 +1520,15 @@ def halaman_dataset():
   kurva pelatihan, confusion matrix, dan contoh hasil).""")
     s = baca_split()
     t = s.loc["Total"]
+    dat = info_data()
     minis([("Total X-ray", num(t["Total"]), "setelah pembersihan"), ("Normal", num(t["Normal"]), None),
            ("Pneumonia bakteri", num(t["Bacteria"]), None), ("Pneumonia virus", num(t["Virus"]), None),
-           ("Pasien", num(t["Pasien"]), "anak usia 1–5 tahun"), ("Duplikat dihapus", "32", "hash MD5 identik")])
+           ("Pasien", num(t["Pasien"]), "anak usia 1–5 tahun"),
+           ("Duplikat dihapus", num(dat["duplikat_dihapus"]), "hash MD5 identik")])
 
     kiri, kanan = st.columns([1.15, 1], gap="medium")
     with card(kiri, "slate"):
-        judul_kartu("Pembagian data (70 / 15 / 15 per pasien)", "StratifiedGroupKFold (seed 42): proporsi kelas terjaga "
+        judul_kartu("Pembagian data (70 / 15 / 15 per pasien)", f"StratifiedGroupKFold (seed {dat['seed_pembagian']}): proporsi kelas terjaga "
                                                                "dan satu pasien hanya ada di satu bagian")
         d = s.loc[["train", "val", "test"], CLASSES].rename(index={"train": "Latih", "val": "Validasi", "test": "Uji"})
         d = d.reset_index(names="Bagian").melt("Bagian", var_name="Kelas", value_name="Jumlah")
@@ -1470,13 +1546,16 @@ def halaman_dataset():
         st.dataframe(tb.map(num), use_container_width=True)
     with card(kanan, "gold"):
         judul_kartu("Tahap pengolahan")
-        st.markdown("""1. **Akuisisi**: 5.856 X-ray dada anak (Kermany dkk., 2018), JPEG abu-abu. Kelas bakteri/virus dan
-   nomor pasien diambil dari nama file.
-2. **Pembersihan**: 32 citra identik (hash MD5 sama) dihapus → 5.824 citra.
+        seeds, n_runs = info_seed()
+        uk = dat["ukuran_cache"]
+        st.markdown(f"""1. **Akuisisi**: {num(dat['citra_mentah'])} X-ray dada anak (Kermany dkk., 2018), JPEG abu-abu.
+   Kelas bakteri/virus dan nomor pasien diambil dari nama file.
+2. **Pembersihan**: {num(dat['duplikat_dihapus'])} citra identik (hash MD5 sama) dihapus → {num(dat['citra_bersih'])} citra.
 3. **Pembagian**: per pasien 70/15/15 agar tidak ada kebocoran data.
-4. **Pra-proses**: abu-abu 256×256 (disimpan sebagai cache), lalu 224×224 dan normalisasi ImageNet. Skenario 3: CLAHE.
+4. **Pra-proses**: abu-abu {uk}×{uk} (disimpan sebagai cache), lalu 224×224 dan normalisasi ImageNet. Skenario 3: CLAHE.
 5. **Augmentasi** (Skenario 2 dan 3, hanya data latih): rotasi, geser, skala, terang, kontras.
-6. **Fine-tuning**: 3 CNN × 3 skenario × 3 seed = 27 model.
+6. **Fine-tuning**: {RING['Model'].nunique()} CNN × {RING['Skenario'].nunique()} skenario × {len(seeds)} seed
+   = {n_runs} model.
 7. **Evaluasi**: klasifikasi (akurasi, macro F1, AUC) dan temu kembali (P@10, mAP) pada data uji.
 8. **Temu kembali**: embedding data latih disimpan sebagai arsip; kueri dicari dengan cosine similarity dan
    diperbaiki dengan Rocchio.""")
@@ -1509,6 +1588,11 @@ def halaman_dataset():
 def halaman_panduan():
     topbar("Panduan penggunaan", "Langkah memakai sistem, arti angka, dan pertanyaan umum")
     arsip = num(len(g_lab))
+    ars = info_arsitektur()
+    seeds, _ = info_seed()
+    f1k = rentang_f1_kelas()
+    embed_teks = ", ".join(f"{num(ars[m]['embed'])} angka untuk {m}" for m in URUT_MODEL)
+    rentang = lambda c, d=0: f"{kom(f1k[c][0], d)}–{kom(f1k[c][1], d)}%"
     with card():
         t1, t2, t3, t4, t5 = st.tabs(["Mulai cepat", "Langkah per menu", "Arti angka & istilah",
                                       "Memilih model", "Pertanyaan umum & batasan"])
@@ -1566,7 +1650,7 @@ Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
 |---|---|
 | **Arsip** | {arsip} X-ray data latih yang sudah diketahui diagnosisnya. Hasil pencarian selalu diambil dari sini. |
 | **Kemiripan** | *Cosine similarity* antara ciri foto yang dicari dan ciri foto arsip. Makin mendekati 1, makin mirip. |
-| **Ciri / embedding** | Deretan angka hasil model CNN yang mewakili isi gambar (1.024 angka untuk DenseNet121, 1.280 untuk MobileNetV2 dan EfficientNet-B0). |
+| **Ciri / embedding** | Deretan angka hasil model CNN yang mewakili isi gambar ({embed_teks}). |
 | **Perkiraan sistem** | Persentase keyakinan model untuk tiap kelas. Jumlah ketiganya 100%. |
 | **Akurasi** | Persentase X-ray uji yang kelasnya ditebak benar. |
 | **Macro F1** | Rata-rata F1 ketiga kelas. F1 menggabungkan ketepatan (presisi) dan kelengkapan (recall) tebakan. Dipakai karena jumlah data tiap kelas tidak seimbang. |
@@ -1574,7 +1658,7 @@ Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
 | **P@10** | Dari 10 hasil teratas, berapa persen yang diagnosisnya sama dengan foto yang dicari. |
 | **mAP** | Ukuran seberapa tinggi foto berdiagnosis sama muncul di seluruh urutan hasil, bukan hanya 10 teratas. |
 | **Skenario 1, 2, 3** | Cara melatih model: 1 = foto asli; 2 = ditambah augmentasi (foto latih diputar ±10°, digeser, diperbesar/diperkecil, serta diubah terang dan kontrasnya secara acak; tanpa dibalik kiri-kanan karena letak jantung tidak simetris); 3 = CLAHE (penajaman kontras) + augmentasi. |
-| **Seed** | Angka acak awal pelatihan. Tiap model dilatih 3 kali (seed 42, 7, 123); nilai yang ditampilkan adalah rata-ratanya. |
+| **Seed** | Angka acak awal pelatihan. Tiap model dilatih {len(seeds)} kali (seed {', '.join(map(str, seeds))}); nilai yang ditampilkan adalah rata-ratanya. |
 | **Umpan balik (Rocchio)** | Pencarian digeser mendekati foto yang dicentang dan menjauhi yang tidak dicentang: q' = α·q + β·rata-rata(cocok) − γ·rata-rata(tidak cocok). |
 | **α, β, γ** | Bobot rumus di atas. Bawaan α = 1, β = 0,75, γ = 0,25. |""")
 
@@ -1589,15 +1673,20 @@ Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
             st.dataframe(tabel.style.highlight_max(subset=tabel.columns[2:], color="#F6D7DD")
                          .format(lambda v: kom(v), subset=tabel.columns[2:]),
                          use_container_width=True, hide_index=True)
-            st.markdown(f"""- **Untuk pemakaian biasa**, gunakan bawaan **DenseNet121 Skenario 2 ⭐**. Model ini dipilih
+            juga_top = [n for c, n in [("Macro F1 mean", "*macro F1* uji"), ("mAP mean", "mAP")]
+                        if RING[c].max() == TERBAIK[c]]
+            catatan = (f"lalu terbukti juga memiliki {' dan '.join(juga_top)} tertinggi." if juga_top else
+                       "walaupun pada data uji ada model lain yang sedikit lebih tinggi.")
+            st.markdown(f"""- **Untuk pemakaian biasa**, gunakan bawaan **{MODEL_LABELS[BEST['model']]}
+  {SKEN_PENDEK[TERBAIK['Skenario']].split()[0].replace('S', 'Skenario ')} ⭐**. Model ini dipilih
   dengan aturan yang ditetapkan sejak awal: rata-rata *macro F1* data **validasi** tertinggi ({pct(TERBAIK['Val Macro F1 mean'])}),
-  lalu terbukti juga memiliki *macro F1* uji dan mAP tertinggi.
+  {catatan}
 - **Selisih antarmodel kecil** (macro F1 {kom(RING['Macro F1 mean'].min() * 100, 0)}–{kom(RING['Macro F1 mean'].max() * 100, 0)}%),
   jadi model lain tetap layak dicoba untuk membandingkan hasil.
 - Model yang tampil di aplikasi untuk tiap kombinasi adalah hasil pelatihan (seed) dengan *macro F1* validasi tertinggi.""")
 
         with t5:
-            st.markdown("""#### Pertanyaan umum
+            st.markdown(f"""#### Pertanyaan umum
 **Kenapa perkiraan sistem berbeda dengan diagnosis mayoritas foto termirip?**
 Keduanya dihitung terpisah: perkiraan berasal dari lapisan klasifikasi model, sedangkan foto termirip berasal dari
 perbandingan ciri gambar. Jika keduanya berbeda, kasus tersebut patut diperiksa lebih teliti.
@@ -1617,8 +1706,9 @@ Model perlu dimuat dulu ke memori server, biasanya beberapa detik. Jika aplikasi
 butuh 1–3 menit untuk menyala lagi.
 
 #### Batasan sistem
-- Membedakan **pneumonia bakteri dan virus** masih sulit: *F1* kelas virus hanya sekitar 60–70%, karena pola
-  keduanya pada X-ray sering mirip. Kelas normal jauh lebih mudah dikenali (*F1* sekitar 93–95%).
+- Membedakan **pneumonia bakteri dan virus** masih sulit: *F1* kelas virus hanya {rentang('Virus')} pada
+  {len(TERSEDIA)} model, karena pola keduanya pada X-ray sering mirip. Kelas normal jauh lebih mudah dikenali
+  (*F1* {rentang('Normal')}).
 - Data berasal dari **satu rumah sakit** (Guangzhou Women and Children's Medical Center), sehingga hasil pada X-ray dari
   alat atau rumah sakit lain bisa berbeda.
 - Sistem **tidak menolak** gambar yang bukan X-ray dada; pengguna harus memastikan sendiri foto yang diunggah sesuai.

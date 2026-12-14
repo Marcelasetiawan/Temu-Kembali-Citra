@@ -7,6 +7,7 @@ Langkah:
 4. Menyimpan cache citra grayscale 256x256: versi asli dan versi CLAHE (skenario 3).
 """
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -74,11 +75,21 @@ def build_cache(df):
         cv2.imwrite(str(clahe), CLAHE.apply(img))
 
 
+def simpan_info(n_raw, n_bersih):
+    """Ringkasan pembersihan data (dibaca oleh dashboard)."""
+    DATA_DIR.mkdir(exist_ok=True)
+    info = {"citra_mentah": n_raw, "duplikat_dihapus": n_raw - n_bersih, "citra_bersih": n_bersih,
+            "seed_pembagian": SEED, "ukuran_cache": CACHE_SIZE,
+            "clahe_clip_limit": CLAHE.getClipLimit(), "clahe_grid": list(CLAHE.getTilesGridSize())}
+    (DATA_DIR / "prepare_info.json").write_text(json.dumps(info, indent=2))
+
+
 def main():
     df = collect()
     n_raw = len(df)
     df = df.drop_duplicates("md5", keep="first").reset_index(drop=True)
     print(f"Citra mentah: {n_raw} | duplikat identik dihapus: {n_raw - len(df)} | tersisa: {len(df)}")
+    simpan_info(n_raw, len(df))
 
     df["label_idx"] = df["label"].map(CLASSES.index)
     df["cache_name"] = df["orig_split"] + "_" + df["raw_path"].map(lambda p: Path(p).stem) + ".png"
