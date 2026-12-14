@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<defs>
+  <radialGradient id="latar" cx="68%" cy="45%" r="85%">
+    <stop offset="0" stop-color="#8E1F36"/>
+    <stop offset=".45" stop-color="#5E1022"/>
+    <stop offset="1" stop-color="#22050C"/>
+  </radialGradient>
+  <linearGradient id="kiri" x1="0" x2="1">
+    <stop offset="0" stop-color="#1A0309" stop-opacity=".75"/>
+    <stop offset=".55" stop-color="#1A0309" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="paru" cx="50%" cy="40%" r="70%">
+    <stop offset="0" stop-color="#FFE3EA" stop-opacity=".30"/>
+    <stop offset=".7" stop-color="#F2A7B7" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#F2A7B7" stop-opacity=".03"/>
+  </radialGradient>
+  <radialGradient id="infeksi" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FFE0B0" stop-opacity=".95"/>
+    <stop offset=".5" stop-color="#F08A5D" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#E0475E" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="cahaya" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FF9FB3" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#FF9FB3" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="emas" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F7DC8F"/>
+    <stop offset="1" stop-color="#C8962E"/>
+  </linearGradient>
+  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="kabut" x="-30%" y="-30%" width="160%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="70"/>
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <linearGradient id="ekgwarna" x1="0" x2="1">
+    <stop offset="0" stop-color="#FF8FA6" stop-opacity=".1"/><stop offset=".5" stop-color="#FF8FA6" stop-opacity=".7"/>
+    <stop offset="1" stop-color="#FF8FA6" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="lembut"><feGaussianBlur stdDeviation="40"/></filter>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+    <path d="M48 0 L0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity=".045" stroke-width="1"/>
+  </pattern>
+  <clipPath id="lensa"><circle cx="1540" cy="760" r="118"/></clipPath>
+</defs>
+
+<!-- latar dan kisi monitor -->
+<rect width="1920" height="1080" fill="url(#latar)"/>
+<rect width="1920" height="1080" fill="url(#grid)"/>
+<circle cx="1330" cy="580" r="520" fill="url(#cahaya)"/>
+
+<!-- paru dengan cahaya lembut -->
+<g filter="url(#glow)">
+  <path d="M1290,270 C1180,270 1030,450 1000,710 C985,850 1030,940 1130,940 C1220,940 1270,890 1285,790 Z" fill="url(#paru)" stroke="#FFD5DE" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M1370,270 C1480,270 1630,450 1660,710 C1675,850 1630,940 1530,940 C1470,940 1420,850 1400,790 Z" fill="url(#paru)" stroke="#FFD5DE" stroke-opacity=".35" stroke-width="2"/>
+</g>
+
+<!-- bercak pneumonia (opasitas putih berkabut) di paru -->
+<g filter="url(#kabut)">
+  <ellipse cx="1535" cy="760" rx="120" ry="95" fill="#FFF1E6" fill-opacity=".38"/>
+  <ellipse cx="1535" cy="760" rx="90" ry="70" fill="url(#infeksi)"/>
+  <ellipse cx="1100" cy="690" rx="80" ry="62" fill="#FFF1E6" fill-opacity=".22"/>
+  <ellipse cx="1100" cy="690" rx="55" ry="45" fill="url(#infeksi)" opacity=".6"/>
+</g>
+
+<!-- tulang belakang, rusuk, klavikula -->
+<g fill="#FFFFFF" fill-opacity=".16" stroke="#FFFFFF" stroke-opacity=".25"><rect x="1315" y="220" width="30" height="36" rx="9"/>
+<rect x="1315" y="266" width="30" height="36" rx="9"/>
+<rect x="1315" y="312" width="30" height="36" rx="9"/>
+<rect x="1315" y="358" width="30" height="36" rx="9"/>
+<rect x="1315" y="404" width="30" height="36" rx="9"/>
+<rect x="1315" y="450" width="30" height="36" rx="9"/>
+<rect x="1315" y="496" width="30" height="36" rx="9"/>
+<rect x="1315" y="542" width="30" height="36" rx="9"/>
+<rect x="1315" y="588" width="30" height="36" rx="9"/>
+<rect x="1315" y="634" width="30" height="36" rx="9"/>
+<rect x="1315" y="680" width="30" height="36" rx="9"/>
+<rect x="1315" y="726" width="30" height="36" rx="9"/>
+<rect x="1315" y="772" width="30" height="36" rx="9"/>
+<rect x="1315" y="818" width="30" height="36" rx="9"/>
+<rect x="1315" y="864" width="30" height="36" rx="9"/>
+<rect x="1315" y="910" width="30" height="36" rx="9"/></g>
+<g fill="none" stroke="#FFFFFF" stroke-opacity=".30" stroke-width="6" stroke-linecap="round" filter="url(#glow)">
+<path d="M1310,325 C1215,283 1109,303 1098,365 Q1103,430 1204,475"/>
+<path d="M1310,385 C1197,343 1072,363 1060,425 Q1065,490 1185,535"/>
+<path d="M1310,445 C1184,403 1044,423 1030,485 Q1035,550 1170,595"/>
+<path d="M1310,505 C1175,463 1024,483 1009,545 Q1015,610 1160,655"/>
+<path d="M1310,565 C1171,523 1016,543 1000,605 Q1007,670 1155,715"/>
+<path d="M1310,625 C1172,583 1019,603 1003,665 Q1009,730 1157,775"/>
+<path d="M1310,685 C1179,643 1033,663 1018,725 Q1024,790 1164,835"/>
+<path d="M1310,745 C1190,703 1057,723 1044,785 Q1049,850 1177,895"/>
+<path d="M1310,805 C1206,763 1090,783 1078,845 Q1083,910 1194,955"/>
+<path d="M1350,325 C1445,283 1551,303 1562,365 Q1557,430 1456,475"/>
+<path d="M1350,385 C1463,343 1588,363 1600,425 Q1595,490 1475,535"/>
+<path d="M1350,445 C1476,403 1616,423 1630,485 Q1625,550 1490,595"/>
+<path d="M1350,505 C1485,463 1636,483 1651,545 Q1645,610 1500,655"/>
+<path d="M1350,565 C1489,523 1644,543 1660,605 Q1653,670 1505,715"/>
+<path d="M1350,625 C1488,583 1641,603 1657,665 Q1651,730 1503,775"/>
+<path d="M1350,685 C1481,643 1627,663 1642,725 Q1636,790 1496,835"/>
+<path d="M1350,745 C1470,703 1603,723 1616,785 Q1611,850 1483,895"/>
+<path d="M1350,805 C1454,763 1570,783 1582,845 Q1577,910 1466,955"/>
+<path d="M1305,245 C1210,210 1100,220 1000,190"/>
+<path d="M1355,245 C1450,210 1560,220 1660,190"/>
+</g>
+<!-- jantung (bayangan) -->
+<path d="M1310,620 C1400,590 1480,670 1450,790
+         C1425,870 1340,890 1270,850 C1240,790 1250,670 1310,620 Z"
+      fill="#FFFFFF" fill-opacity=".10"/>
+
+<!-- kaca pembesar: temu kembali citra -->
+<g clip-path="url(#lensa)">
+  <rect x="1410" y="630" width="260" height="260" fill="#FFFFFF" fill-opacity=".06"/>
+  <g stroke="#FFE7C2" stroke-opacity=".35" stroke-width="1.5">
+    <line x1="1410" y1="640" x2="1670" y2="640"/><line x1="1410" y1="654" x2="1670" y2="654"/><line x1="1410" y1="668" x2="1670" y2="668"/><line x1="1410" y1="682" x2="1670" y2="682"/><line x1="1410" y1="696" x2="1670" y2="696"/><line x1="1410" y1="710" x2="1670" y2="710"/><line x1="1410" y1="724" x2="1670" y2="724"/><line x1="1410" y1="738" x2="1670" y2="738"/><line x1="1410" y1="752" x2="1670" y2="752"/><line x1="1410" y1="766" x2="1670" y2="766"/><line x1="1410" y1="780" x2="1670" y2="780"/><line x1="1410" y1="794" x2="1670" y2="794"/><line x1="1410" y1="808" x2="1670" y2="808"/><line x1="1410" y1="822" x2="1670" y2="822"/><line x1="1410" y1="836" x2="1670" y2="836"/><line x1="1410" y1="850" x2="1670" y2="850"/><line x1="1410" y1="864" x2="1670" y2="864"/><line x1="1410" y1="878" x2="1670" y2="878"/>
+  </g>
+</g>
+<g filter="url(#glow)">
+  <circle cx="1540" cy="760" r="118" fill="none" stroke="url(#emas)" stroke-width="16"/>
+  <line x1="1626" y1="846" x2="1740" y2="960" stroke="url(#emas)" stroke-width="30"
+        stroke-linecap="round"/>
+</g>
+<path d="M1460,715 A90 90 0 0 1 1535,662" fill="none" stroke="#FFFFFF" stroke-opacity=".7"
+      stroke-width="7" stroke-linecap="round"/>
+<!-- penanda target pada bercak -->
+<g stroke="#FFE2A8" stroke-width="3" stroke-opacity=".8" fill="none">
+  <path d="M1490,710 h-18 v18 M1580,710 h18 v18 M1490,810 h-18 v-18 M1580,810 h18 v-18"/>
+</g>
+
+<!-- molekul / sel di kiri atas -->
+<g fill="none" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="2"><polygon points="189,157 160,174 131,157 131,123 160,106 189,123"/>
+<polygon points="248,191 219,208 190,191 190,157 219,140 248,157"/>
+<polygon points="248,259 219,276 190,259 190,225 219,208 248,225"/>
+<polygon points="307,157 278,174 249,157 249,123 278,106 307,123"/>
+<polygon points="366,191 337,208 308,191 308,157 337,140 366,157"/>
+<polygon points="130,191 101,208 72,191 72,157 101,140 130,157"/>
+<polygon points="189,293 160,310 131,293 131,259 160,242 189,259"/></g>
+<g fill="#F7DC8F" fill-opacity=".35"><circle cx="160" cy="106" r="5"/>
+<circle cx="190" cy="157" r="5"/>
+<circle cx="249" cy="191" r="5"/>
+<circle cx="308" cy="157" r="5"/>
+<circle cx="130" cy="191" r="5"/>
+<circle cx="219" cy="276" r="5"/></g>
+
+<!-- garis detak jantung -->
+<path d="M0,1000 L240,1000 L265,965 L290,1035 L320,900 L350,1050 L380,1000 L520,1000 L545,975 L570,1020 L595,940 L620,1030 L645,1000 L900,1000" fill="none" stroke="url(#ekgwarna)" stroke-width="4" stroke-linejoin="round" filter="url(#glow)"/>
+
+<!-- partikel -->
+<g fill="#FFD9E1"><circle cx="622" cy="163" r="2.4" opacity="0.18"/>
+<circle cx="1029" cy="395" r="1.1" opacity="0.35"/>
+<circle cx="72" cy="468" r="1.2" opacity="0.19"/>
+<circle cx="815" cy="893" r="1.3" opacity="0.24"/>
+<circle cx="1205" cy="1024" r="2.3" opacity="0.31"/>
+<circle cx="1874" cy="50" r="2.9" opacity="0.27"/>
+<circle cx="277" cy="127" r="1.7" opacity="0.48"/>
+<circle cx="347" cy="628" r="2.4" opacity="0.30"/>
+<circle cx="1052" cy="68" r="1.1" opacity="0.23"/>
+<circle cx="1306" cy="462" r="1.7" opacity="0.38"/>
+<circle cx="870" cy="324" r="2.7" opacity="0.43"/>
+<circle cx="469" cy="620" r="2.2" opacity="0.50"/>
+<circle cx="1401" cy="311" r="3.2" opacity="0.20"/>
+<circle cx="803" cy="818" r="1.3" opacity="0.35"/>
+<circle cx="75" cy="722" r="2.7" opacity="0.38"/>
+<circle cx="1681" cy="339" r="2.5" opacity="0.39"/>
+<circle cx="1113" cy="493" r="2.8" opacity="0.53"/>
+<circle cx="910" cy="717" r="1.1" opacity="0.43"/>
+<circle cx="1242" cy="1073" r="2.8" opacity="0.26"/>
+<circle cx="741" cy="722" r="1.0" opacity="0.33"/>
+<circle cx="323" cy="126" r="1.1" opacity="0.46"/>
+<circle cx="248" cy="267" r="1.9" opacity="0.50"/>
+<circle cx="155" cy="485" r="2.2" opacity="0.50"/>
+<circle cx="1573" cy="933" r="1.6" opacity="0.32"/>
+<circle cx="689" cy="955" r="3.1" opacity="0.21"/>
+<circle cx="338" cy="251" r="1.5" opacity="0.34"/>
+<circle cx="1131" cy="284" r="1.0" opacity="0.32"/>
+<circle cx="709" cy="612" r="3.1" opacity="0.43"/>
+<circle cx="990" cy="667" r="2.5" opacity="0.17"/>
+<circle cx="1727" cy="842" r="2.9" opacity="0.47"/>
+<circle cx="753" cy="431" r="1.2" opacity="0.40"/>
+<circle cx="120" cy="73" r="1.5" opacity="0.21"/>
+<circle cx="653" cy="57" r="1.0" opacity="0.21"/>
+<circle cx="195" cy="393" r="1.1" opacity="0.50"/>
+<circle cx="1179" cy="160" r="1.6" opacity="0.29"/>
+<circle cx="699" cy="133" r="2.9" opacity="0.55"/>
+<circle cx="895" cy="523" r="1.2" opacity="0.19"/>
+<circle cx="658" cy="286" r="2.8" opacity="0.21"/>
+<circle cx="44" cy="1027" r="2.2" opacity="0.21"/>
+<circle cx="1043" cy="29" r="2.2" opacity="0.54"/>
+<circle cx="1658" cy="752" r="1.6" opacity="0.30"/>
+<circle cx="321" cy="834" r="2.2" opacity="0.46"/>
+<circle cx="633" cy="241" r="2.8" opacity="0.54"/>
+<circle cx="1637" cy="871" r="2.8" opacity="0.45"/>
+<circle cx="435" cy="559" r="1.8" opacity="0.16"/>
+<circle cx="54" cy="302" r="1.6" opacity="0.43"/>
+<circle cx="1837" cy="483" r="3.1" opacity="0.55"/>
+<circle cx="1834" cy="394" r="1.5" opacity="0.24"/>
+<circle cx="378" cy="221" r="2.4" opacity="0.51"/>
+<circle cx="1614" cy="518" r="2.4" opacity="0.47"/>
+<circle cx="163" cy="713" r="3.0" opacity="0.46"/>
+<circle cx="1440" cy="516" r="1.4" opacity="0.47"/>
+<circle cx="638" cy="865" r="3.1" opacity="0.31"/>
+<circle cx="771" cy="1023" r="2.6" opacity="0.22"/>
+<circle cx="244" cy="163" r="3.0" opacity="0.47"/>
+<circle cx="281" cy="893" r="3.2" opacity="0.41"/>
+<circle cx="673" cy="593" r="1.3" opacity="0.16"/>
+<circle cx="1864" cy="702" r="2.2" opacity="0.52"/>
+<circle cx="833" cy="941" r="2.8" opacity="0.23"/>
+<circle cx="484" cy="316" r="1.5" opacity="0.38"/>
+<circle cx="498" cy="453" r="1.3" opacity="0.51"/>
+<circle cx="679" cy="495" r="2.3" opacity="0.51"/>
+<circle cx="808" cy="991" r="2.1" opacity="0.36"/>
+<circle cx="1005" cy="20" r="2.0" opacity="0.22"/>
+<circle cx="8" cy="863" r="1.4" opacity="0.34"/>
+<circle cx="1392" cy="601" r="1.7" opacity="0.36"/>
+<circle cx="1066" cy="847" r="1.2" opacity="0.37"/>
+<circle cx="477" cy="299" r="2.7" opacity="0.35"/>
+<circle cx="1079" cy="821" r="3.0" opacity="0.33"/>
+<circle cx="1176" cy="546" r="2.1" opacity="0.43"/>
+<circle cx="869" cy="576" r="2.1" opacity="0.53"/>
+<circle cx="1342" cy="947" r="3.1" opacity="0.25"/>
+<circle cx="1074" cy="1019" r="2.8" opacity="0.20"/>
+<circle cx="234" cy="477" r="1.2" opacity="0.25"/>
+<circle cx="140" cy="723" r="2.7" opacity="0.51"/>
+<circle cx="297" cy="773" r="2.5" opacity="0.21"/>
+<circle cx="1695" cy="1045" r="1.5" opacity="0.53"/>
+<circle cx="765" cy="526" r="3.2" opacity="0.48"/>
+<circle cx="310" cy="466" r="2.1" opacity="0.29"/>
+<circle cx="376" cy="344" r="2.6" opacity="0.16"/>
+<circle cx="1064" cy="476" r="1.0" opacity="0.28"/>
+<circle cx="1198" cy="553" r="1.1" opacity="0.54"/>
+<circle cx="1514" cy="1049" r="1.2" opacity="0.26"/>
+<circle cx="76" cy="841" r="1.6" opacity="0.20"/>
+<circle cx="811" cy="984" r="2.8" opacity="0.25"/>
+<circle cx="287" cy="993" r="2.3" opacity="0.43"/>
+<circle cx="172" cy="62" r="2.5" opacity="0.32"/>
+<circle cx="139" cy="1013" r="2.4" opacity="0.47"/>
+<circle cx="161" cy="925" r="1.1" opacity="0.50"/>
+<circle cx="871" cy="366" r="2.2" opacity="0.52"/></g>
+
+<!-- gelapkan sisi kiri agar teks terbaca -->
+<rect width="1920" height="1080" fill="url(#kiri)"/>
+<circle cx="260" cy="980" r="260" fill="#C8962E" fill-opacity=".08" filter="url(#lembut)"/>
+</svg>

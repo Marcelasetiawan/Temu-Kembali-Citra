@@ -136,27 +136,42 @@ CSS_KARTU = "\n".join(f"{_sel('.t-' + n)} {{background:{bg}; border-color:{bd};}
 ASSETS = Path(__file__).parent / "assets"
 # logo sebagai data URI agar bisa dipakai di HTML (sidebar dan halaman pembuka)
 LOGO_URI = "data:image/svg+xml;base64," + base64.b64encode((ASSETS / "logo.svg").read_bytes()).decode()
+# ilustrasi X-ray dada (dipakai di kartu hero dan halaman pembuka)
+LATAR_URI = "data:image/jpeg;base64," + base64.b64encode((ASSETS / "latar_xray.jpg").read_bytes()).decode()
+# motif latar halaman: paru-paru kecil dan tanda plus medis, sangat samar
+_MOTIF = ('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">'
+          '<g fill="none" stroke="#7B1C2E" stroke-opacity=".055" stroke-width="1.6" stroke-linecap="round">'
+          '<path d="M30 14v9M30 23c-2 3-5 4-8 4M30 23c2 3 5 4 8 4"/>'
+          '<path d="M24 18c-7 1-12 9-12 18 0 7 4 11 9 11 4 0 6-3 6-8V22c0-3-1-4-3-4z"/>'
+          '<path d="M36 18c7 1 12 9 12 18 0 7-4 11-9 11-4 0-6-3-6-8V22c0-3 1-4 3-4z"/>'
+          '<path d="M90 78v16M82 86h16"/></g>'
+          '<g fill="#C8962E" fill-opacity=".16"><circle cx="90" cy="30" r="2"/><circle cx="30" cy="90" r="2"/></g></svg>')
+MOTIF_URI = "data:image/svg+xml;base64," + base64.b64encode(_MOTIF.encode()).decode()
 st.set_page_config(page_title="Temu Kembali X-Ray Pneumonia Anak", page_icon=Image.open(ASSETS / "logo.png"),
                    layout="wide")
 st.markdown("""
 <style>
-/* ---------- area utama: latar merah muda lembut dengan lingkaran dekoratif ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap');
+/* ---------- area utama: latar krem kemerahan dengan motif paru-paru samar ---------- */
 [data-testid="stAppViewContainer"] {
   background:
-    radial-gradient(circle at 92% 14%, rgba(123,28,46,.08) 0 180px, transparent 181px),
-    radial-gradient(circle at 98% 36%, rgba(200,150,46,.09) 0 120px, transparent 121px),
-    radial-gradient(circle at 22% 96%, rgba(123,28,46,.06) 0 220px, transparent 221px),
-    radial-gradient(rgba(123,28,46,.06) 1px, transparent 1px) 0 0/22px 22px,
-    linear-gradient(160deg,#FBF3F4 0%,#F6E6E9 55%,#F3E0E4 100%);
+    radial-gradient(circle at 95% 8%, rgba(123,28,46,.10), transparent 380px),
+    radial-gradient(circle at 5% 100%, rgba(200,150,46,.12), transparent 420px),
+    url("__MOTIF__") 0 0/120px 120px,
+    linear-gradient(160deg,#F8EFEA 0%,#F3E4E0 55%,#EFDCD9 100%);
   background-attachment:fixed;}
 [data-testid="stHeader"] {background:transparent;}
-[data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#FFFFFF !important;}
-.block-container {padding:1.4rem clamp(1rem, 3vw, 3rem) 3rem; max-width:100%;}
+[data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#7B1C2E !important;}
+/* jarak atas memberi ruang untuk toolbar Streamlit (Share, menu) di pojok kanan atas */
+.block-container {padding:3.6rem clamp(1rem, 3vw, 3rem) 3rem; max-width:100%;}
+.serif {font-family:'Playfair Display', Georgia, 'Times New Roman', serif;}
 [data-testid="stImage"] img {max-width:100%; height:auto;}
 [data-testid="stAppDeployButton"], [data-testid="stDecoration"] {display:none;}
 
 /* ---------- sidebar merah marun, menu berkelompok ---------- */
-section[data-testid="stSidebar"] {background:#7B1C2E; box-shadow:4px 0 18px rgba(94,18,34,.25);}
+section[data-testid="stSidebar"] {box-shadow:4px 0 24px rgba(58,10,21,.35);
+  background:radial-gradient(circle at 20% 100%, rgba(200,150,46,.18), transparent 320px),
+             linear-gradient(180deg,#6A1627 0%,#4A0F1C 55%,#2E0710 100%);}
 section[data-testid="stSidebar"] * {color:#FFFFFF;}
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:1rem;}
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.15rem;}
@@ -174,9 +189,12 @@ section[data-testid="stSidebar"] .stButton button[kind="primary"] *,
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#7B1C2E !important;}
 /* logo + nama aplikasi dinaikkan sebaris dengan tombol panah tutup sidebar (kanan atas) */
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:0; margin-top:-68px;}
-.brand {display:flex; gap:12px; align-items:center; margin-bottom:1.1rem; padding-right:3rem; min-height:44px;}
-.brand-logo {width:44px; height:44px; border-radius:11px; flex:none; box-shadow:0 0 0 2px rgba(255,255,255,.35);}
-.brand b {font-size:1.05rem; font-weight:800;} .brand span {font-size:.76rem; opacity:.85;}
+.brand {display:flex; gap:12px; align-items:center; margin-bottom:1.1rem; padding:0 3rem .9rem 0; min-height:48px;
+  border-bottom:1px solid rgba(244,210,122,.25);}
+.brand-logo {width:48px; height:48px; border-radius:13px; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.45),
+  0 6px 16px rgba(0,0,0,.3);}
+.brand b {font-family:'Playfair Display', Georgia, serif; font-size:1.15rem; font-weight:700; letter-spacing:.01em;}
+.brand span {font-size:.76rem; color:#F4D27A !important;}
 .side-label {font-size:.7rem; font-weight:800; letter-spacing:.08em; opacity:.8; margin:0; padding:.9rem 0 .9rem .2rem; line-height:1;}
 /* kelompok menu yang bisa dilipat: nama kelompok + panah kecil */
 section[data-testid="stSidebar"] [data-testid="stExpander"] details {border:none; background:transparent; border-radius:0;}
@@ -190,39 +208,43 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover p,
 section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover svg {opacity:1; color:#FFFFFF; fill:#FFFFFF;}
 section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {padding:0 0 .2rem 0;}
 section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {gap:.15rem;}
-.side-card {border:1px solid rgba(255,255,255,.25); border-radius:10px; padding:.85rem 1rem; font-size:.85rem; line-height:1.55;}
+.side-card {border:1px solid rgba(244,210,122,.3); background:rgba(255,255,255,.06); border-radius:12px;
+  padding:.85rem 1rem; font-size:.85rem; line-height:1.55;}
 .side-card small {opacity:.75;} .side-card b {font-size:.98rem;}
 
-/* ---------- header penuh selebar halaman ---------- */
-/* margin atas = padding halaman (1.4rem) + jarak elemen CSS tersembunyi di atasnya (1rem) -> merah sampai paling atas */
-/* .tb = pita merah selebar halaman; .topbar = isinya. Container query: tata letak menyesuaikan lebar pita,
-   bukan lebar jendela, sehingga tetap rapi saat sidebar dibuka/ditutup atau jendela digeser. */
-.tb {container-type:inline-size; container-name:pita; background:#7B1C2E;
-  margin:calc(-1.4rem - 1rem) calc(-1 * clamp(1rem, 3vw, 3rem)) 1.4rem;
-  padding:1.1rem clamp(1rem, 3vw, 3rem) 1.1rem clamp(1rem, 3vw, 3rem);}
-.topbar {display:flex; justify-content:space-between; align-items:flex-end; gap:1.5rem;}
+/* ---------- header: kartu marun bersudut bulat ---------- */
+/* .tb = kartu; .topbar = isinya. Container query: tata letak menyesuaikan lebar kartu, bukan lebar jendela. */
+.tb {container-type:inline-size; container-name:pita; position:relative; overflow:hidden; margin:0 0 1.2rem 0;
+  border-radius:18px; padding:1.15rem 1.6rem; box-shadow:0 10px 26px rgba(74,15,28,.22);
+  background:radial-gradient(circle at 100% 0%, rgba(244,210,122,.22), transparent 260px),
+             linear-gradient(115deg,#4A0F1C 0%,#6E1628 55%,#8E2238 100%);}
+.topbar {display:flex; justify-content:space-between; align-items:center; gap:1.5rem; position:relative;}
 .topbar > div:first-child {flex:1 1 auto; min-width:0;}
-.topbar .kanan {flex:none;}
-@container pita (max-width: 820px) {
-  .tb .topbar {flex-direction:column; align-items:flex-start; gap:.6rem; padding-top:2.2rem;}
-  .tb .topbar .kanan {text-align:left; padding-top:0;}
-  .tb .topbar h2 {font-size:1.3rem;}
+.topbar h2 {margin:0; padding:0; font-family:'Playfair Display', Georgia, serif; font-size:1.75rem; font-weight:700;
+  color:#FFFFFF; line-height:1.2;}
+.topbar p {margin:.2rem 0 0 0; color:rgba(255,255,255,.85); font-size:.92rem;}
+.topbar .kanan {flex:none; display:flex; align-items:center; gap:.7rem; color:#FFFFFF; font-size:.8rem;
+  border:1px solid rgba(244,210,122,.45); background:rgba(255,255,255,.07); border-radius:999px;
+  padding:.4rem 1.1rem .4rem .45rem;}
+.topbar .kanan img {width:38px; height:38px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.5);}
+.topbar .kanan b {font-size:.88rem; display:block;}
+.topbar .kanan span {color:#F4D27A;}
+@container pita (max-width: 760px) {
+  .tb .topbar {flex-direction:column; align-items:flex-start; gap:.7rem;}
+  .tb .topbar h2 {font-size:1.4rem;}
 }
-/* tombol panah buka/tutup sidebar: kotak putih transparan yang rapi */
-[data-testid="stSidebarCollapsedControl"] button, [data-testid="stSidebarCollapseButton"] button {
-  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); border-radius:10px;
+/* tombol panah tutup sidebar (di dalam sidebar gelap) */
+[data-testid="stSidebarCollapseButton"] button {
+  background:rgba(255,255,255,.12); border:1px solid rgba(244,210,122,.45); border-radius:10px;
   width:2.3rem; height:2.3rem; display:flex; align-items:center; justify-content:center; transition:background .15s;}
-[data-testid="stSidebarCollapsedControl"] button:hover, [data-testid="stSidebarCollapseButton"] button:hover {
-  background:rgba(255,255,255,.3);}
-[data-testid="stSidebarCollapsedControl"] button *, [data-testid="stSidebarCollapseButton"] button * {color:#FFFFFF !important;}
-/* saat sidebar tertutup, judul digeser ke kanan supaya tidak tertabrak tombol panah */
-.stApp:has(section[data-testid="stSidebar"][aria-expanded="false"]) .tb {
-  padding-left:calc(clamp(1rem, 3vw, 3rem) + 3.4rem);}
-.topbar h2 {margin:0; padding:0; font-size:1.55rem; font-weight:800; color:#FFFFFF;}
-.topbar p {margin:.15rem 0 0 0; color:rgba(255,255,255,.88); font-size:.92rem;}
-/* teks kanan diturunkan agar tidak tertabrak toolbar Streamlit (Share, bintang, GitHub, menu) di pojok kanan atas */
-.topbar .kanan {text-align:right; color:#FFFFFF; font-size:.8rem; padding-top:2.6rem;}
-.topbar .kanan b {font-size:.92rem; display:block;}
+[data-testid="stSidebarCollapseButton"] button:hover {background:rgba(255,255,255,.25);}
+[data-testid="stSidebarCollapseButton"] button * {color:#FFFFFF !important;}
+/* tombol panah buka sidebar (di atas latar krem) */
+[data-testid="stSidebarCollapsedControl"] button {
+  background:#7B1C2E; border:1px solid #7B1C2E; border-radius:10px; width:2.3rem; height:2.3rem;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(74,15,28,.25);}
+[data-testid="stSidebarCollapsedControl"] button:hover {background:#951F36;}
+[data-testid="stSidebarCollapsedControl"] button * {color:#FFFFFF !important;}
 
 /* ---------- kartu (container dengan penanda .card-marker) ---------- */
 """ + _sel("") + """ {border:1px solid #EBCFD5; border-radius:12px; padding:1rem 1.15rem;
@@ -251,15 +273,24 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 .card-sub {color:#7A5A61; font-size:.84rem; margin:0 0 .6rem 0;}
 
 /* ---------- hero ---------- */
-.hero {position:relative; overflow:hidden; background:rgba(251,241,243,.92); border:1px solid #EBCFD5;
-  border-radius:12px; padding:1.2rem 1.5rem; margin-bottom:1.3rem;}
-.hero::after {content:""; position:absolute; right:-70px; top:-90px; width:260px; height:260px;
-  border-radius:50%; border:28px solid rgba(123,28,46,.05);}
-.hero small {font-weight:700; color:#7B1C2E; font-size:.8rem;}
-.hero h1 {color:#2B1218; font-size:1.45rem; font-weight:800; margin:.25rem 0 .3rem 0; padding:0;}
-.hero p {margin:0 0 .7rem 0; color:#5A3A41; max-width:900px;}
-.chip {display:inline-block; background:#7B1C2E; color:#FFFFFF; font-size:.76rem; font-weight:700;
-  padding:3px 9px; border-radius:4px; margin:0 .35rem .35rem 0;}
+.hero {position:relative; overflow:hidden; border-radius:22px; padding:2.2rem clamp(1.3rem, 3vw, 2.6rem) 2rem;
+  margin-bottom:1.4rem; color:#FFFFFF; box-shadow:0 14px 34px rgba(58,10,21,.28); border:1px solid rgba(244,210,122,.25);
+  background:linear-gradient(90deg, #2A060E 0%, rgba(42,6,14,.94) 34%, rgba(58,10,21,.55) 62%, rgba(58,10,21,.05) 100%),
+             url("__LATAR__") right center/cover no-repeat, #4A0F1C;}
+.hero-label, .hero small {display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#F4D27A;
+  border:1px solid rgba(244,210,122,.5); border-radius:999px; padding:.35rem .9rem; margin-bottom:1rem;}
+.hero h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(1.6rem, 2.9vw, 2.6rem);
+  font-weight:700; line-height:1.18; margin:0 0 .8rem 0; padding:0; max-width:760px;}
+.hero h1 em {font-style:normal; color:#F4D27A;}
+.hero p {margin:0 0 1.2rem 0; color:rgba(255,255,255,.86); max-width:640px; line-height:1.65;}
+.hero-angka {display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:.8rem; max-width:680px;}
+.hero-angka div {background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:14px;
+  padding:.85rem 1rem; backdrop-filter:blur(4px);}
+.hero-angka b {display:block; font-size:1.6rem; font-weight:800; color:#FFFFFF; line-height:1.15;}
+.hero-angka span {font-size:.76rem; color:rgba(255,255,255,.78);}
+.hero-ket {position:absolute; right:1.6rem; bottom:1rem; font-size:.74rem; color:#F4D27A; opacity:.9;}
+.chip {display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(244,210,122,.45); color:#FFFFFF;
+  font-size:.76rem; font-weight:700; padding:3px 10px; border-radius:999px; margin:0 .35rem .35rem 0;}
 
 /* ---------- kartu angka ---------- */
 .stat {border:1px solid #EBCFD5; border-radius:12px; padding:1rem 1.15rem; height:calc(100% - .9rem); margin-bottom:.9rem;}
@@ -313,14 +344,16 @@ h3.judul {font-size:1.45rem; font-weight:800; color:#2B1218; margin:1.2rem 0 .3r
   border-bottom:2px solid rgba(123,28,46,.25);}
 
 @media (max-width: 900px) {
-  .hero h1 {font-size:1.2rem;} .stat-value {font-size:1.6rem;}
+  .stat-value {font-size:1.6rem;}
+  .hero {background:linear-gradient(90deg, rgba(42,6,14,.95), rgba(42,6,14,.8)), url("__LATAR__") right center/cover, #4A0F1C;}
+  .hero-ket {display:none;}
 }
 @media (max-width: 640px) {
   [data-testid="stHorizontalBlock"] {flex-wrap:wrap;}
   .bl-row {grid-template-columns:1fr 1fr 46px;}
 }
 </style>
-""", unsafe_allow_html=True)
+""".replace("__MOTIF__", MOTIF_URI).replace("__LATAR__", LATAR_URI), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- format angka
@@ -559,7 +592,8 @@ def legenda(pasangan, awal="Warna batang:"):
 
 def topbar(judul, sub):
     st.markdown(f"""<div class="tb"><div class="topbar"><div><h2>{judul}</h2><p>{sub}</p></div>
-<div class="kanan"><b>Informatika · Universitas Muhammadiyah Malang</b>{tanggal()}</div></div></div>""",
+<div class="kanan"><img src="{LOGO_URI}" alt=""><div><b>Informatika · Universitas Muhammadiyah Malang</b>
+<span>{tanggal()}</span></div></div></div></div>""",
                 unsafe_allow_html=True)
 
 
@@ -612,7 +646,7 @@ def halaman_pembuka():
     top = ring.loc[ring["Macro F1 mean"].idxmax()]
     st.markdown("""<style>
 section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
-[data-testid="stAppViewContainer"] {background:#FFFFFF;}
+[data-testid="stAppViewContainer"] {background:url("__MOTIF__") 0 0/120px 120px, linear-gradient(160deg,#FBF4F0,#F3E4E0);}
 [data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#7B1C2E !important;}
 .block-container {padding:0 !important; max-width:100% !important;}
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {gap:0;}
@@ -628,22 +662,18 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {dis
 .pb-kiri {position:relative; overflow:hidden; min-height:100vh; box-sizing:border-box; color:#FFFFFF;
   display:flex; flex-direction:column; justify-content:space-between; padding:2.4rem clamp(1.5rem, 5vw, 4.5rem);
   background:
-    radial-gradient(circle at 88% 10%, rgba(244,210,122,.20), transparent 260px),
-    radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px) 0 0/22px 22px,
-    linear-gradient(150deg, #3A0A15 0%, #6A1627 45%, #9B2A40 100%);}
-.pb-kiri::before, .pb-kiri::after {content:""; position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.12);}
-.pb-kiri::before {width:520px; height:520px; right:-170px; bottom:-170px;}
-.pb-kiri::after {width:340px; height:340px; right:-80px; bottom:-80px; border-color:rgba(244,210,122,.25);}
-.pb-besar {position:absolute; right:-40px; bottom:-30px; width:300px; opacity:.10; transform:rotate(-12deg);
+    linear-gradient(90deg, rgba(42,6,14,.96) 0%, rgba(42,6,14,.85) 45%, rgba(58,10,21,.35) 100%),
+    url("__LATAR__") 70% center/cover no-repeat, #3A0A15;}
+.pb-besar {position:absolute; right:-40px; bottom:-30px; width:300px; opacity:.07; transform:rotate(-12deg);
   animation:melayang 7s ease-in-out infinite;}
 @keyframes melayang {0%,100% {transform:rotate(-12deg) translateY(0);} 50% {transform:rotate(-9deg) translateY(-14px);}}
 .pb-merek {display:flex; align-items:center; gap:.8rem; position:relative; z-index:1;}
 .pb-merek img {width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.25);}
-.pb-merek b {font-size:1.1rem; display:block;} .pb-merek span {font-size:.8rem; opacity:.8;}
+.pb-merek b {font-family:'Playfair Display', Georgia, serif; font-size:1.2rem; display:block;} .pb-merek span {font-size:.8rem; opacity:.8;}
 .pb-isi {position:relative; z-index:1; max-width:620px; padding:2.5rem 0;}
 .pb-label {display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#F4D27A;
   border:1px solid rgba(244,210,122,.45); border-radius:999px; padding:.3rem .8rem; margin-bottom:1.1rem;}
-.pb-isi h1 {color:#FFFFFF; font-size:clamp(2rem, 3.4vw, 3.1rem); font-weight:800; line-height:1.12; margin:0 0 .8rem 0; padding:0;}
+.pb-isi h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(2rem, 3.4vw, 3.1rem); font-weight:700; line-height:1.12; margin:0 0 .8rem 0; padding:0;}
 .pb-isi h1 em {font-style:normal; color:#F4D27A;}
 .pb-isi p {color:rgba(255,255,255,.85); font-size:1.02rem; line-height:1.65; margin:0 0 1.6rem 0;}
 .pb-angka {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.8rem; max-width:560px;}
@@ -655,10 +685,10 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {dis
 
 /* panel kanan */
 .pb-kanan-logo {width:64px; height:64px; border-radius:16px; box-shadow:0 10px 24px rgba(123,28,46,.25);}
-.pb-kanan h2 {font-size:2rem; font-weight:800; color:#2B1218; margin:1rem 0 .3rem 0; padding:0;}
+.pb-kanan h2 {font-family:'Playfair Display', Georgia, serif; font-size:2.2rem; font-weight:700; color:#2B1218; margin:1rem 0 .3rem 0; padding:0;}
 .pb-kanan > p {color:#7A5A61; margin:0 0 1.4rem 0; line-height:1.6;}
 .pb-fitur {display:flex; gap:.9rem; align-items:flex-start; padding:.75rem .9rem; border-radius:12px;
-  background:#FBF1F3; border:1px solid #F0DADF; margin-bottom:.6rem;}
+  background:rgba(255,255,255,.75); border:1px solid #EBD3D3; margin-bottom:.6rem; box-shadow:0 4px 14px rgba(123,28,46,.06);}
 .pb-fitur i {flex:none; width:38px; height:38px; border-radius:10px; background:#7B1C2E; display:flex;
   align-items:center; justify-content:center;}
 .pb-fitur b {display:block; color:#2B1218; font-size:.95rem;} .pb-fitur span {color:#7A5A61; font-size:.83rem;}
@@ -669,11 +699,10 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {dis
   [data-testid="stHorizontalBlock"]:has(.pb-kiri) > [data-testid="stColumn"]:nth-child(2) > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {min-height:auto;}
   .pb-angka b {font-size:1.2rem;}
 }
-</style>""", unsafe_allow_html=True)
+</style>""".replace("__MOTIF__", MOTIF_URI).replace("__LATAR__", LATAR_URI), unsafe_allow_html=True)
 
     kiri, kanan = st.columns([1.15, 1], gap="small")
     kiri.markdown(f"""<div class="pb-kiri">
-<img class="pb-besar" src="{LOGO_URI}" alt="">
 <div class="pb-merek"><img src="{LOGO_URI}" alt="logo"><div><b>X-Ray Pneumonia</b><span>Temu Kembali Citra Anak</span></div></div>
 <div class="pb-isi">
 <div class="pb-label">CONTENT-BASED IMAGE RETRIEVAL</div>
@@ -792,16 +821,21 @@ def halaman_dashboard():
   model terbaik (rata-rata 3 seed).
 - **Pembagian data** dan **Peringkat 9 model** di bawahnya, lalu **Cara kerja sistem** dalam 5 langkah.
 - Klik tombol **Lihat …** pada tiap kotak untuk membuka halaman yang lebih rinci.""")
-    st.markdown(f"""<div class="hero"><small>{tanggal()}</small>
-<h1>Temu Kembali Citra X-Ray Dada Anak untuk Pendukung Diagnosis Pneumonia Bakteri dan Virus</h1>
-<p>Sistem ini mencari X-ray lama yang paling mirip dengan X-ray yang diperiksa, lengkap dengan diagnosisnya (normal,
-pneumonia bakteri, atau pneumonia virus), sebagai pembanding bagi tenaga kesehatan. Tersedia 9 model (3 CNN × 3 skenario)
-yang di-<i>fine-tune</i> dari bobot ImageNet, dan hasil pencarian dapat diperbaiki dengan umpan balik pengguna.</p>
-<span class="chip">Fine-tuning CNN</span><span class="chip">MobileNetV2</span><span class="chip">EfficientNet-B0</span>
-<span class="chip">DenseNet121</span><span class="chip">Cosine similarity</span><span class="chip">Relevance feedback Rocchio</span>
+    s = baca_split()
+    st.markdown(f"""<div class="hero"><div class="hero-label">CONTENT-BASED IMAGE RETRIEVAL · PNEUMONIA ANAK</div>
+<h1>Temu kembali citra X-ray dada anak untuk membedakan <em>pneumonia bakteri</em> dan <em>pneumonia virus</em></h1>
+<p>Sistem ini mencari X-ray lama yang paling mirip dengan X-ray yang diperiksa, lengkap dengan diagnosisnya, sebagai
+pembanding bagi tenaga kesehatan. Tersedia {len(TERSEDIA)} model CNN hasil <i>fine-tuning</i> dari bobot ImageNet,
+dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
+<div class="hero-angka">
+<div><b>{num(s.loc['Total', 'Total'])}</b><span>X-ray dada anak</span></div>
+<div><b>{len(TERSEDIA)}</b><span>model CNN siap pakai</span></div>
+<div><b>{pct(TERBAIK['Macro F1 mean'])}</b><span>macro F1 {NAMA_TERBAIK}</span></div>
+<div><b>{pct(TERBAIK['mAP mean'])}</b><span>mAP temu kembali</span></div>
+</div>
+<div class="hero-ket">Ilustrasi: X-ray dada · area pneumonia</div>
 </div>""", unsafe_allow_html=True)
 
-    s = baca_split()
     t = s.loc["Total"]
     tot = t["Total"]
     terbaik = MODEL_LABELS[BEST["model"]]
