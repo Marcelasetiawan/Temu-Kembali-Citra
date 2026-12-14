@@ -1,12 +1,14 @@
 """Aplikasi temu kembali citra X-ray dada anak (Streamlit).
 
+Semua angka, model, dan gambar dibaca dari folder codeocean/results, yaitu hasil menjalankan notebook
+di codeocean/code (01 → 04). Jika notebook dijalankan ulang, dashboard ikut berubah.
+
 Jalankan dari folder project:  .venv\\Scripts\\python -m streamlit run app.py
 """
 import base64
 import datetime
 import io
 import json
-import sys
 from pathlib import Path
 
 import altair as alt
@@ -15,11 +17,65 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import torch
+import torch.nn as nn
 from PIL import Image
+from torchvision import models, transforms
 
-sys.path.insert(0, str(Path(__file__).parent / "src"))
-from common import CACHE_DIR, CLASSES, DATA_DIR, MODEL_LABELS, ROOT, SCENARIO_LABELS, SCENARIOS, RetrievalNet, build_transform, run_dir  # noqa: E402
-from prepare_data import CACHE_SIZE, CLAHE  # noqa: E402
+# ---------------------------------------------------------------- lokasi hasil notebook
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "codeocean" / "results"          # hasil notebook 01–04
+DATA_DIR = OUT / "data"                       # pembagian data, ringkasan, dan gambar demo
+CACHE_DIR = OUT / "cache"                     # cache citra (hanya ada di komputer yang menjalankan notebook 01)
+RUNS_DIR = OUT / "runs"
+
+# Pengaturan yang sama dengan notebook 00_Fungsi_Bersama.ipynb
+CLASSES = ["Normal", "Bacteria", "Virus"]
+SCENARIOS = {"s1_original": ("original", False), "s2_augment": ("original", True),
+             "s3_clahe_augment": ("clahe", True)}
+SCENARIO_LABELS = {"s1_original": "Skenario 1 (Original)", "s2_augment": "Skenario 2 (Augmentasi)",
+                   "s3_clahe_augment": "Skenario 3 (CLAHE + Augmentasi)"}
+MODEL_LABELS = {"mobilenet_v2": "MobileNetV2", "efficientnet_b0": "EfficientNet-B0", "densenet121": "DenseNet121"}
+IMG_SIZE = 224
+MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
+
+# Ukuran cache dan pengaturan CLAHE dibaca dari hasil notebook 01
+_INFO = json.loads((DATA_DIR / "prepare_info.json").read_text())
+CACHE_SIZE = _INFO["ukuran_cache"]
+CLAHE = cv2.createCLAHE(clipLimit=_INFO["clahe_clip_limit"], tileGridSize=tuple(_INFO["clahe_grid"]))
+
+
+def build_transform(augment, train):
+    """Transformasi uji (sama dengan notebook): resize, abu-abu 3 kanal, normalisasi ImageNet."""
+    return transforms.Compose([transforms.Resize((IMG_SIZE, IMG_SIZE)), transforms.Grayscale(3),
+                               transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+
+
+class RetrievalNet(nn.Module):
+    """Arsitektur yang sama dengan notebook: backbone CNN → embedding → Dropout → Dense 3 kelas."""
+
+    def __init__(self, arch, num_classes=len(CLASSES), pretrained=False):
+        super().__init__()
+        pool = [nn.AdaptiveAvgPool2d(1), nn.Flatten()]
+        if arch == "mobilenet_v2":
+            m = models.mobilenet_v2(weights=None)
+            self.backbone, dim = nn.Sequential(m.features, *pool), m.classifier[1].in_features
+        elif arch == "efficientnet_b0":
+            m = models.efficientnet_b0(weights=None)
+            self.backbone, dim = nn.Sequential(m.features, *pool), m.classifier[1].in_features
+        else:
+            m = models.densenet121(weights=None)
+            self.backbone, dim = nn.Sequential(m.features, nn.ReLU(inplace=True), *pool), m.classifier.in_features
+        self.head = nn.Sequential(nn.Dropout(0.3), nn.Linear(dim, num_classes))
+
+    def embed(self, x):
+        return self.backbone(x)
+
+    def forward(self, x):
+        return self.head(self.embed(x))
+
+
+def run_dir(scenario, arch, tag=""):
+    return RUNS_DIR / (f"{scenario}__{arch}" + (f"__{tag}" if tag else ""))
 
 LABEL_ID = {"Normal": "Normal", "Bacteria": "Pneumonia Bakteri", "Virus": "Pneumonia Virus"}
 LABEL_PENDEK = {"Normal": "Normal", "Bacteria": "Bakteri", "Virus": "Virus"}
@@ -32,7 +88,6 @@ SKEN_PENDEK = {"Skenario 1 (Original)": "S1 Original", "Skenario 2 (Augmentasi)"
 URUT_MODEL = ["MobileNetV2", "EfficientNet-B0", "DenseNet121"]
 URUT_SKEN = list(SCENARIO_LABELS.values())
 MARUN = "#7B1C2E"
-OUT = ROOT / "outputs"
 FIG = OUT / "figures"
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober",
@@ -287,6 +342,7 @@ def kom(v, d=1):
 # ---------------------------------------------------------------- model dan data
 SEED_TAG = {42: "", 7: "seed7", 123: "seed123"}
 BEST = json.loads((OUT / "best_run.json").read_text())
+NAMA_TERBAIK = f"{MODEL_LABELS[BEST['model']]} Skenario {list(SCENARIOS).index(BEST['scenario']) + 1}"
 
 
 @st.cache_data
@@ -351,8 +407,8 @@ def config_run(scen, arch, tag):
 
 @st.cache_data
 def info_data():
-    """Ringkasan pembersihan data yang disimpan oleh src/prepare_data.py."""
-    return json.loads((DATA_DIR / "prepare_info.json").read_text())
+    """Ringkasan pembersihan data yang disimpan oleh notebook 01."""
+    return _INFO
 
 
 @st.cache_resource
@@ -413,7 +469,7 @@ def contoh_uji(n=4):
 
 
 # Versi online tidak memiliki data/cache (terlalu besar untuk GitHub); gambar diambil dari data/demo
-# yang dibuat oleh src/make_demo_images.py. Embedding tetap dari gallery.npz, jadi hasilnya sama.
+# yang dibuat oleh notebook 03. Embedding tetap dari gallery.npz, jadi hasilnya sama.
 DEMO_DIR = DATA_DIR / "demo"
 
 
@@ -884,7 +940,7 @@ def embed_gambar(imgs):
 
 def halaman_cari():
     topbar("Cari kasus mirip", "Masukkan satu X-ray, lihat kasus termirip beserta diagnosisnya, lalu tandai yang cocok")
-    petunjuk(f"""1. **Pilih model** (boleh dilewati). Bawaan: DenseNet121 Skenario 2 ⭐, model terbaik penelitian. Mengganti
+    petunjuk(f"""1. **Pilih model** (boleh dilewati). Bawaan: {NAMA_TERBAIK} ⭐, model terbaik penelitian. Mengganti
    model atau skenario memulai pencarian baru.
 2. **Masukkan X-ray** di kotak *1 · X-ray*:
    - **Pilih contoh foto**: 12 X-ray dari data uji (4 per kelas). Foto ini tidak ada di arsip, jadi diagnosis aslinya
@@ -1204,7 +1260,7 @@ METRIK = {"Macro F1": "Macro F1", "Akurasi": "Akurasi", "Macro AUC": "Macro AUC"
 def halaman_performa():
     topbar("Performa model", "Seluruh angka dihitung pada 915 citra uji (rata-rata 3 seed). "
                              "Model terbaik dipilih berdasarkan macro F1 data validasi.")
-    petunjuk("""1. **Kotak atas**: ringkasan model terbaik (DenseNet121 Skenario 2).
+    petunjuk(f"""1. **Kotak atas**: ringkasan model terbaik ({NAMA_TERBAIK}).
 2. **Metrik**: pilih ukuran yang ingin dibandingkan; grafik menampilkan 9 model, garis tipis = ± simpangan baku 3 seed.
 3. **Tabel peringkat**: semua metrik, diurutkan menurut F1 validasi (aturan pemilihan model terbaik).
 4. **Detail model**: pilih model dan skenario untuk melihat confusion matrix, kinerja per kelas, dan kurva pelatihan
@@ -1380,11 +1436,16 @@ def halaman_skenario():
         else:
             penutup = (f"Selisih terbesar {kom(maks_sel)} poin, jauh di atas simpangan baku antar-seed "
                        f"(sampai {kom(maks_std)} poin), jadi skenario berpengaruh nyata.")
+        if naik and turun:
+            teks_clahe = f"CLAHE **tidak konsisten**: naik pada {', '.join(naik)}, tetapi turun pada {', '.join(turun)}."
+        elif naik:
+            teks_clahe = f"CLAHE **menaikkan** macro F1 pada semua model: {', '.join(naik)}."
+        else:
+            teks_clahe = f"CLAHE **menurunkan** macro F1 pada semua model: {', '.join(turun)}."
         st.markdown(f"""**Kesimpulan**
-- Augmentasi mengubah macro F1 antara {sel(d12.min())} dan {sel(d12.max())} poin; kenaikan terbesar pada
-  {d12.idxmax()}.
-- CLAHE **tidak konsisten**: naik pada {', '.join(naik) or 'tidak ada model'}, tetapi turun pada
-  {', '.join(turun) or 'tidak ada model'}.
+- Augmentasi mengubah macro F1 antara {sel(d12.min())} dan {sel(d12.max())} poin; perubahan terbesar pada
+  {d12.abs().idxmax()} ({sel(d12[d12.abs().idxmax()])}).
+- {teks_clahe}
 - {penutup}""")
 
     st.write("")
@@ -1422,10 +1483,19 @@ def halaman_skenario():
                 t[c] = t[c] * 100
             st.dataframe(t, use_container_width=True, hide_index=True,
                          column_config={c: st.column_config.NumberColumn(format="%.1f") for c in t.columns[2:]})
+            beda = {m: (g.set_index("Pembagian data")["Macro F1"] * 100) for m, g in lk.groupby("Model", sort=False)}
+            beda = {m: s.iloc[1] - s.iloc[0] for m, s in beda.items()}       # acak − per pasien
+            sel_f1 = ", ".join(f"{m} {'+' if v >= 0 else '−'}{kom(abs(v))} poin" for m, v in beda.items())
+            if all(v > 0 for v in beda.values()):
+                dampak = "Kebocoran ini menaikkan nilai pada semua model"
+            elif any(v > 0 for v in beda.values()):
+                dampak = "Akibatnya nilai bisa terlihat lebih tinggi dari kemampuan sebenarnya, walaupun tidak pada semua model"
+            else:
+                dampak = "Pada percobaan ini kebocoran tidak menaikkan nilai, tetapi tetap membuat evaluasi tidak adil"
             st.markdown(f"Pada pembagian acak, **{info['test_images_with_patient_in_train']} dari {info['test_images']} "
                         f"citra uji ({kom(info['test_images_with_patient_in_train'] / info['test_images'] * 100)}%)** "
-                        "memiliki foto lain dari pasien yang sama di data latih. Kebocoran ini sedikit menaikkan nilai, "
-                        "sehingga penelitian ini membagi data per pasien.")
+                        f"memiliki foto lain dari pasien yang sama di data latih. Perubahan macro F1 dibanding pembagian "
+                        f"per pasien: {sel_f1}. {dampak}, sehingga penelitian ini membagi data per pasien.")
     with t3:
         bc = pd.read_csv(OUT / "extra" / "binary_comparison.csv")
         with card(warna="teal"):
@@ -1453,7 +1523,8 @@ def halaman_skenario():
             st.dataframe(t, use_container_width=True, hide_index=True,
                          column_config={c: st.column_config.NumberColumn(format="%.1f") for c in t.columns[1:]})
             st.caption(f"Saat protokol tersebut dijalankan ulang, akurasi yang diperoleh {kom(bm['Akurasi'][0] * 100)}%, "
-                       f"di bawah {kom(ref['Akurasi'][0])}% yang dilaporkan; metode penelitian ini memperoleh "
+                       f"{'di bawah' if bm['Akurasi'][0] * 100 < ref['Akurasi'][0] else 'di atas'} "
+                       f"{kom(ref['Akurasi'][0])}% yang dilaporkan; metode penelitian ini memperoleh "
                        f"{kom(bm['Akurasi'][1] * 100)}% pada pembagian yang sama.")
 
 
@@ -1480,7 +1551,7 @@ def halaman_umpan():
 
     kiri, kanan = st.columns([1.3, 1], gap="medium")
     with card(kiri, "slate"):
-        judul_kartu("Perubahan setiap putaran", "DenseNet121 Skenario 2 (rata-rata 3 seed) vs fitur pretrained ImageNet")
+        judul_kartu("Perubahan setiap putaran", f"{NAMA_TERBAIK} (rata-rata 3 seed) vs fitur pretrained ImageNet")
         d = rf.melt(["Fitur", "Feedback"], ["P@10 mean", "mAP mean"], var_name="Metrik", value_name="Nilai")
         d["Metrik"] = d["Metrik"].str.replace(" mean", "")
         d["Nilai"] *= 100
@@ -1613,7 +1684,7 @@ Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
                     "dokter.", icon=":material/info:")
 
         with t2:
-            st.markdown("""#### Utama
+            st.markdown(f"""#### Utama
 - **Dashboard**: ringkasan dataset, peringkat 9 model, cara kerja sistem, dan kinerja model terbaik.
 
 #### Pengujian
@@ -1622,7 +1693,7 @@ Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
 | Bagian | Yang dilakukan |
 |---|---|
 | **1 · X-ray** | *Pilih contoh foto*: 12 foto data uji (4 per kelas), diagnosis asli ikut ditampilkan. *Unggah file sendiri*: X-ray dada anak tampak depan, JPG/JPEG/PNG. |
-| **Model** | Pilih model CNN dan skenario. Bawaan DenseNet121 Skenario 2 ⭐ (terbaik). Mengganti model memulai pencarian baru. |
+| **Model** | Pilih model CNN dan skenario. Bawaan {NAMA_TERBAIK} ⭐ (terbaik). Mengganti model memulai pencarian baru. |
 | **Pengaturan** | Jumlah foto yang ditampilkan (5, 10, 15, atau 20) dan bobot umpan balik α, β, γ. Biarkan nilai bawaan bila ragu. |
 | **2 · Perkiraan sistem** | Persentase keyakinan model untuk tiap kelas; kelas tertinggi adalah tebakan. Kalimat di bawahnya: berapa kasus termirip yang diagnosisnya sama. |
 | **3 · Kasus paling mirip** | Foto dari arsip, urut dari paling mirip. Tiap foto berisi peringkat, diagnosis, dan nilai kemiripan. |

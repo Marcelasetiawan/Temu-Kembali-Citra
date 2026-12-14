@@ -1,0 +1,13 @@
+Fitur,Model,seed,Feedback,P@10,mAP,mAP Virus
+Fine-tuned,DenseNet121,seed42,Tanpa feedback,0.8125,0.8504,0.7062
+Fine-tuned,DenseNet121,seed42,Rocchio 1 putaran,0.8403,0.8785,0.7463
+Fine-tuned,DenseNet121,seed42,Rocchio 2 putaran,0.8628,0.8949,0.771
+Fine-tuned,DenseNet121,seed7,Tanpa feedback,0.7879,0.8103,0.6548
+Fine-tuned,DenseNet121,seed7,Rocchio 1 putaran,0.8437,0.8371,0.7031
+Fine-tuned,DenseNet121,seed7,Rocchio 2 putaran,0.8685,0.851,0.7287
+Fine-tuned,DenseNet121,seed123,Tanpa feedback,0.8095,0.8505,0.7033
+Fine-tuned,DenseNet121,seed123,Rocchio 1 putaran,0.8376,0.8711,0.7334
+Fine-tuned,DenseNet121,seed123,Rocchio 2 putaran,0.8566,0.8837,0.76
+Pretrained,DenseNet121,seed42,Tanpa feedback,0.6796,0.525,0.3379
+Pretrained,DenseNet121,seed42,Rocchio 1 putaran,0.7939,0.5445,0.3533
+Pretrained,DenseNet121,seed42,Rocchio 2 putaran,0.8487,0.5546,0.3636

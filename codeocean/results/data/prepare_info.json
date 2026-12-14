@@ -1,0 +1,12 @@
+{
+  "citra_mentah": 5856,
+  "duplikat_dihapus": 32,
+  "citra_bersih": 5824,
+  "seed_pembagian": 42,
+  "ukuran_cache": 256,
+  "clahe_clip_limit": 2.0,
+  "clahe_grid": [
+    8,
+    8
+  ]
+}

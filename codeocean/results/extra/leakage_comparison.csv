@@ -1,0 +1,5 @@
+Model,Pembagian data,Akurasi,Macro F1,Macro AUC,P@10,mAP
+MobileNetV2,Per pasien (penelitian ini),0.7836,0.7815,0.915,0.7789,0.751
+MobileNetV2,Acak per citra,0.8432,0.8365,0.9431,0.8336,0.8172
+EfficientNet-B0,Per pasien (penelitian ini),0.8098,0.8124,0.9246,0.7909,0.7676
+EfficientNet-B0,Acak per citra,0.8124,0.7989,0.9342,0.7913,0.7592

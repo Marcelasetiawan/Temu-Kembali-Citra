@@ -36,6 +36,33 @@ outputs/runs/**/gallery.npz
 !outputs/runs/s3_clahe_augment__densenet121__seed123/best.pt
 !outputs/runs/s3_clahe_augment__densenet121__seed123/gallery.npz
 
+# ===== Hasil notebook baru (codeocean/results), dipakai oleh dashboard =====
+# Cache citra (±470 MB) dibuat ulang oleh notebook 01.
+codeocean/results/cache/
+# Bobot model dan galeri embedding semua percobaan (±810 MB); yang disertakan hanya 9 run yang dipakai
+# aplikasi: untuk tiap model x skenario, seed dengan macro F1 validasi tertinggi (±240 MB).
+# Proposed model: DenseNet121 Skenario 3, seed 7.
+codeocean/results/runs/**/best.pt
+codeocean/results/runs/**/gallery.npz
+!codeocean/results/runs/s1_original__mobilenet_v2__seed7/best.pt
+!codeocean/results/runs/s1_original__mobilenet_v2__seed7/gallery.npz
+!codeocean/results/runs/s1_original__efficientnet_b0__seed123/best.pt
+!codeocean/results/runs/s1_original__efficientnet_b0__seed123/gallery.npz
+!codeocean/results/runs/s1_original__densenet121__seed7/best.pt
+!codeocean/results/runs/s1_original__densenet121__seed7/gallery.npz
+!codeocean/results/runs/s2_augment__mobilenet_v2__seed7/best.pt
+!codeocean/results/runs/s2_augment__mobilenet_v2__seed7/gallery.npz
+!codeocean/results/runs/s2_augment__efficientnet_b0__seed7/best.pt
+!codeocean/results/runs/s2_augment__efficientnet_b0__seed7/gallery.npz
+!codeocean/results/runs/s2_augment__densenet121__seed7/best.pt
+!codeocean/results/runs/s2_augment__densenet121__seed7/gallery.npz
+!codeocean/results/runs/s3_clahe_augment__mobilenet_v2/best.pt
+!codeocean/results/runs/s3_clahe_augment__mobilenet_v2/gallery.npz
+!codeocean/results/runs/s3_clahe_augment__efficientnet_b0__seed123/best.pt
+!codeocean/results/runs/s3_clahe_augment__efficientnet_b0__seed123/gallery.npz
+!codeocean/results/runs/s3_clahe_augment__densenet121__seed7/best.pt
+!codeocean/results/runs/s3_clahe_augment__densenet121__seed7/gallery.npz
+
 # Log proses
 *.log
 

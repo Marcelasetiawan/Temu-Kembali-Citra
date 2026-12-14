@@ -1,0 +1,13 @@
+# Library untuk menjalankan notebook 00–04 (isikan di menu Environment Code Ocean, bagian pip).
+# PyTorch: pakai versi CUDA jika capsule memakai GPU, versi CPU jika tidak.
+torch==2.5.1
+torchvision==0.20.1
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.5.2
+opencv-python-headless==4.10.0.84
+pillow==11.0.0
+matplotlib==3.9.2
+jupyter
+nbconvert
+ipykernel

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Script utama Code Ocean: menjalankan keempat notebook secara berurutan.
+# Notebook yang sudah dijalankan (lengkap dengan tabel dan grafiknya) disimpan ke /results.
+set -ex
+cd "$(dirname "$0")"
+
+for nb in 01_Persiapan_Data 02_Pelatihan_Model 03_Evaluasi_dan_Temu_Kembali 04_Eksperimen_Pendukung; do
+    jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+        --output-dir /results --output "$nb" "$nb.ipynb"
+done
