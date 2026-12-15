@@ -150,16 +150,20 @@ _MOTIF = ('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" view
 MOTIF_URI = "data:image/svg+xml;base64," + base64.b64encode(_MOTIF.encode()).decode()
 st.set_page_config(page_title="Temu Kembali X-Ray Pneumonia Anak", page_icon=Image.open(ASSETS / "logo.png"),
                    layout="wide", initial_sidebar_state="collapsed")   # menu samping tertutup; dibuka lewat panah
-st.markdown("""
+# Seluruh CSS dibungkus tanda kurung agar .replace() di bawah berlaku untuk semua potongan teks yang disambung dengan +,
+# bukan hanya potongan terakhir (sebelumnya __MOTIF__/__LATAR__ di potongan pertama tidak pernah diganti).
+st.markdown(("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap');
-/* ---------- area utama: latar krem kemerahan dengan motif paru-paru samar ---------- */
+/* ---------- area utama: gambar X-ray redup di belakang lapisan krem transparan + motif paru-paru samar ---------- */
 [data-testid="stAppViewContainer"] {
   background:
     radial-gradient(circle at 95% 8%, rgba(123,28,46,.10), transparent 380px),
     radial-gradient(circle at 5% 100%, rgba(200,150,46,.12), transparent 420px),
     url("__MOTIF__") 0 0/120px 120px,
-    linear-gradient(160deg,#F8EFEA 0%,#F3E4E0 55%,#EFDCD9 100%);
+    linear-gradient(160deg, rgba(248,239,234,.70) 0%, rgba(243,228,224,.55) 55%, rgba(239,220,217,.66) 100%),
+    url("__LATAR__") right center/cover no-repeat,
+    #EFDCD9;
   background-attachment:fixed;}
 html {font-size:17px;}
 [data-testid="stHeader"] {background:transparent;}
@@ -253,14 +257,22 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 [data-testid="stSidebarCollapseButton"] button * {color:#FFFFFF !important;}
 /* tombol panah buka sidebar (di atas latar krem) */
 [data-testid="stSidebarCollapsedControl"] button {
-  background:rgba(255,255,255,.12); border:1px solid rgba(244,210,122,.6); border-radius:10px; width:2.3rem; height:2.3rem;
+  background:#6E1628; border:1px solid rgba(244,210,122,.7); border-radius:10px; width:2.3rem; height:2.3rem;
   display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(74,15,28,.25);}
-[data-testid="stSidebarCollapsedControl"] button:hover {background:rgba(255,255,255,.25);}
+[data-testid="stSidebarCollapsedControl"] button:hover {background:#8A1F35;}
 [data-testid="stSidebarCollapsedControl"] button * {color:#FFFFFF !important;}
+/* tombol "Halaman pembuka": melayang di kiri atas, di sebelah tombol panah sidebar */
+.st-key-ke_pembuka {position:fixed; top:var(--pembuka-top, 1.5rem); left:4.6rem; z-index:1000001; width:auto !important;}
+.st-key-ke_pembuka button {background:#6E1628; border:1px solid rgba(244,210,122,.7); border-radius:10px;
+  min-height:2.3rem; height:2.3rem; padding:0 .85rem; box-shadow:0 4px 12px rgba(74,15,28,.25);}
+.st-key-ke_pembuka button:hover {background:#8A1F35; border-color:#F4D27A;}
+.st-key-ke_pembuka button, .st-key-ke_pembuka button * {color:#FFFFFF !important; font-size:.85rem;}
+/* saat sidebar terbuka, tombol ini disembunyikan (di sidebar sudah ada tombol yang sama) */
+body:has(section[data-testid="stSidebar"][aria-expanded="true"]) .st-key-ke_pembuka {display:none;}
 
 /* ---------- kartu (container dengan penanda .card-marker) ---------- */
 """ + _sel("") + """ {border:1px solid #EAD7CC; border-radius:18px; padding:1.2rem 1.35rem;
-  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
+  background:rgba(255,251,247,.90); box-shadow:0 6px 20px rgba(94,18,34,.07);}
 """ + CSS_KARTU + """
 [data-testid="stElementContainer"]:has(.card-marker) {display:none;}
 
@@ -306,7 +318,7 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid=
 
 /* ---------- kartu angka ---------- */
 .stat {border:1px solid #EAD7CC; border-radius:20px; padding:1.4rem 1.6rem 1.5rem; height:calc(100% - .9rem); margin-bottom:.9rem;
-  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
+  background:rgba(255,251,247,.90); box-shadow:0 6px 20px rgba(94,18,34,.07);}
 .stat-top {display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem;}
 .stat-label {color:#5A3A41; font-size:1rem; font-weight:600; padding-top:.2rem;}
 .stat-icon {width:54px; height:54px; border-radius:14px; background:#7B1C2E; display:flex; align-items:center; justify-content:center; flex:none;}
@@ -367,7 +379,7 @@ h3.judul {font-size:1.45rem; font-weight:800; color:#2B1218; margin:1.2rem 0 .3r
   .bl-row {grid-template-columns:1fr 1fr 46px;}
 }
 </style>
-""".replace("__MOTIF__", MOTIF_URI).replace("__LATAR__", LATAR_URI), unsafe_allow_html=True)
+""").replace("__MOTIF__", MOTIF_URI).replace("__LATAR__", LATAR_URI), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- format angka
@@ -609,6 +621,10 @@ def topbar(judul, sub):
 <div class="kanan"><img src="{LOGO_URI}" alt=""><div><b>Informatika · Universitas Muhammadiyah Malang</b>
 <span>{tanggal()}</span></div></div></div></div>""",
                 unsafe_allow_html=True)
+    # tombol kembali ke halaman pembuka; posisinya diatur CSS (.st-key-ke_pembuka) di kiri atas
+    if st.button("Halaman pembuka", key="ke_pembuka", icon=":material/arrow_back:"):
+        st.session_state.masuk = False
+        st.rerun()
 
 
 def gaya(ch, tinggi=300):
