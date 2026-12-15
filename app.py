@@ -155,16 +155,12 @@ st.set_page_config(page_title="Temu Kembali X-Ray Pneumonia Anak", page_icon=Ima
 st.markdown(("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap');
-/* ---------- area utama: gambar X-ray redup di belakang lapisan krem transparan + motif paru-paru samar ---------- */
+/* ---------- area utama: latar krem dengan motif paru-paru, tanda plus, dan titik (sama dengan halaman pembuka) ---------- */
 [data-testid="stAppViewContainer"] {
-  background:
-    radial-gradient(circle at 95% 8%, rgba(123,28,46,.10), transparent 380px),
-    radial-gradient(circle at 5% 100%, rgba(200,150,46,.12), transparent 420px),
-    url("__MOTIF__") 0 0/120px 120px,
-    linear-gradient(160deg, rgba(248,239,234,.70) 0%, rgba(243,228,224,.55) 55%, rgba(239,220,217,.66) 100%),
-    url("__LATAR__") right center/cover no-repeat,
-    #EFDCD9;
+  background:url("__MOTIF__") 0 0/120px 120px, linear-gradient(160deg,#FBF4F0 0%,#F3E4E0 100%);
   background-attachment:fixed;}
+/* pindah halaman terasa langsung: tanpa efek pudar bawaan Streamlit pada isi halaman lama */
+[data-stale="true"] {opacity:1 !important; transition:none !important;}
 html {font-size:17px;}
 [data-testid="stHeader"] {background:transparent;}
 /* ikon toolbar (pojok kanan atas) berada di atas pita header marun, jadi putih */
@@ -272,7 +268,7 @@ body:has(section[data-testid="stSidebar"][aria-expanded="true"]) .st-key-ke_pemb
 
 /* ---------- kartu (container dengan penanda .card-marker) ---------- */
 """ + _sel("") + """ {border:1px solid #EAD7CC; border-radius:18px; padding:1.2rem 1.35rem;
-  background:rgba(255,251,247,.90); box-shadow:0 6px 20px rgba(94,18,34,.07);}
+  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
 """ + CSS_KARTU + """
 [data-testid="stElementContainer"]:has(.card-marker) {display:none;}
 
@@ -318,7 +314,7 @@ body:has(section[data-testid="stSidebar"][aria-expanded="true"]) .st-key-ke_pemb
 
 /* ---------- kartu angka ---------- */
 .stat {border:1px solid #EAD7CC; border-radius:20px; padding:1.4rem 1.6rem 1.5rem; height:calc(100% - .9rem); margin-bottom:.9rem;
-  background:rgba(255,251,247,.90); box-shadow:0 6px 20px rgba(94,18,34,.07);}
+  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
 .stat-top {display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem;}
 .stat-label {color:#5A3A41; font-size:1rem; font-weight:600; padding-top:.2rem;}
 .stat-icon {width:54px; height:54px; border-radius:14px; background:#7B1C2E; display:flex; align-items:center; justify-content:center; flex:none;}
@@ -616,15 +612,25 @@ def legenda(pasangan, awal="Warna batang:"):
     return f'<div class="legend">{awal}{isi}</div>'
 
 
+def ke_halaman(page):
+    st.session_state.page = page
+
+
+def ke_pembuka():
+    st.session_state.masuk = False
+
+
+def masuk_ke(page):
+    st.session_state.update(masuk=True, page=page)
+
+
 def topbar(judul, sub):
     st.markdown(f"""<div class="tb"><div class="topbar"><div><h2>{judul}</h2><p>{sub}</p></div>
 <div class="kanan"><img src="{LOGO_URI}" alt=""><div><b>Informatika · Universitas Muhammadiyah Malang</b>
 <span>{tanggal()}</span></div></div></div></div>""",
                 unsafe_allow_html=True)
     # tombol kembali ke halaman pembuka; posisinya diatur CSS (.st-key-ke_pembuka) di kiri atas
-    if st.button("Halaman pembuka", key="ke_pembuka", icon=":material/arrow_back:"):
-        st.session_state.masuk = False
-        st.rerun()
+    st.button("Halaman pembuka", key="ke_pembuka", icon=":material/arrow_back:", on_click=ke_pembuka)
 
 
 def gaya(ch, tinggi=300):
@@ -761,14 +767,10 @@ lalu perbaiki hasilnya dengan umpan balik Anda.</p>
 {fitur("banyak", "Uji banyak foto", "Periksa hingga 30 X-ray sekaligus dan unduh hasilnya (CSV)")}
 {fitur("umpan", "Umpan balik Rocchio", "Tandai hasil yang cocok, pencarian diperbaiki otomatis")}
 </div>""", unsafe_allow_html=True)
-        if st.button("Masuk ke Dashboard", icon=":material/arrow_forward:", type="primary", use_container_width=True,
-                     key="pb_masuk"):
-            st.session_state.update(masuk=True, page="dashboard")
-            st.rerun()
-        if st.button("Langsung cari kasus mirip", icon=":material/image_search:", use_container_width=True,
-                     key="pb_cari"):
-            st.session_state.update(masuk=True, page="cari")
-            st.rerun()
+        st.button("Masuk ke Dashboard", icon=":material/arrow_forward:", type="primary", use_container_width=True,
+                  key="pb_masuk", on_click=masuk_ke, args=("dashboard",))
+        st.button("Langsung cari kasus mirip", icon=":material/image_search:", use_container_width=True,
+                  key="pb_cari", on_click=masuk_ke, args=("cari",))
         st.markdown('<p class="pb-catatan">Alat bantu pembanding kasus, bukan pengganti diagnosis dokter.</p>',
                     unsafe_allow_html=True)
 
@@ -820,11 +822,6 @@ if st.session_state.page not in HALAMAN_ADA:          # nama halaman lama (mis. 
     st.session_state.page = "dashboard"
 
 
-def pindah(page):
-    st.session_state.page = page
-    st.rerun()
-
-
 with st.sidebar:
     st.markdown(f"""<div class="brand"><img class="brand-logo" src="{LOGO_URI}" alt="logo">
 <div><b>X-Ray Pneumonia</b><br><span>Temu Kembali Citra Anak</span></div></div>""", unsafe_allow_html=True)
@@ -832,13 +829,12 @@ with st.sidebar:
         # tiap kelompok menu bisa dilipat lewat tanda panah di samping namanya
         with st.expander(grup, expanded=True):
             for key, label, icon in isi:
-                if st.button(label, key=f"menu_{key}", icon=icon, use_container_width=True,
-                             type="primary" if st.session_state.page == key else "secondary"):
-                    pindah(key)
+                st.button(label, key=f"menu_{key}", icon=icon, use_container_width=True,
+                          type="primary" if st.session_state.page == key else "secondary",
+                          on_click=ke_halaman, args=(key,))
     st.divider()
-    if st.button("Kembali ke halaman pembuka", key="menu_pembuka", icon=":material/arrow_back:", use_container_width=True):
-        st.session_state.masuk = False
-        st.rerun()
+    st.button("Kembali ke halaman pembuka", key="menu_pembuka", icon=":material/arrow_back:", use_container_width=True,
+              on_click=ke_pembuka)
     st.markdown(f"""<div class="side-card"><small>Model aktif</small><br><b>{MODEL_LABELS[arch]}</b><br>
 {SCENARIO_LABELS[scenario]}<br><small>Arsip: {num(len(g_lab))} X-ray berlabel</small></div>
 <p style="font-size:.76rem;opacity:.8;margin:.8rem 0 0 0">Alat bantu pembanding kasus, bukan pengganti diagnosis dokter.</p>""",
@@ -951,8 +947,7 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
                      f'<p>Macro F1 uji tertinggi: <b>{pct(top["Macro F1 mean"])}</b> ({SKEN_PENDEK[top["Skenario"]]})</p></div>')
         st.markdown(f'<div class="models">{html}</div>', unsafe_allow_html=True)
         st.write("")
-        if st.button("Lihat penjelasan lengkap", icon=":material/arrow_forward:", key="dash_model"):
-            pindah("model")
+        st.button("Lihat penjelasan lengkap", icon=":material/arrow_forward:", key="dash_model", on_click=ke_halaman, args=("model",))
 
     st.write("")
     kiri, kanan = st.columns([1.2, 1], gap="medium")
@@ -978,8 +973,7 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
         tukar = int(cm.loc["Bacteria", "Virus"] + cm.loc["Virus", "Bacteria"])
         minis([("Prediksi benar", f"{num(benar)} / {num(cm.values.sum())}", pct(benar / cm.values.sum())),
                ("Bakteri ↔ virus tertukar", f"{tukar} citra", "kesalahan terbanyak")])
-        if st.button("Lihat performa semua model", icon=":material/arrow_forward:", key="dash_perf"):
-            pindah("performa")
+        st.button("Lihat performa semua model", icon=":material/arrow_forward:", key="dash_perf", on_click=ke_halaman, args=("performa",))
 
 
 # ================================================================ halaman: cari kasus mirip
@@ -1310,12 +1304,9 @@ def halaman_model():
                 terbaik = g.loc[g["Macro F1 mean"].idxmax(), "Skenario"]
                 st.caption(f"Macro F1 tertinggi {m}: {SKEN_PENDEK[terbaik]}.")
     c1, c2, c3, _ = st.columns([1, 1, 1, 0.6])
-    if c1.button("Coba di Cari kasus mirip", icon=":material/image_search:", use_container_width=True):
-        pindah("cari")
-    if c2.button("Coba di Uji banyak foto", icon=":material/photo_library:", use_container_width=True):
-        pindah("batch")
-    if c3.button("Bandingkan performa", icon=":material/leaderboard:", use_container_width=True):
-        pindah("performa")
+    c1.button("Coba di Cari kasus mirip", icon=":material/image_search:", use_container_width=True, on_click=ke_halaman, args=("cari",))
+    c2.button("Coba di Uji banyak foto", icon=":material/photo_library:", use_container_width=True, on_click=ke_halaman, args=("batch",))
+    c3.button("Bandingkan performa", icon=":material/leaderboard:", use_container_width=True, on_click=ke_halaman, args=("performa",))
 
 
 # ================================================================ halaman: performa model
@@ -1744,8 +1735,7 @@ def halaman_panduan():
 4. Centang **Cocok ✓** pada foto yang sesuai, lalu klik **Cari ulang dengan umpan balik**. Ulangi bila perlu.
 
 Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
-            if st.button("Buka Cari kasus mirip", icon=":material/arrow_forward:", type="primary"):
-                pindah("cari")
+            st.button("Buka Cari kasus mirip", icon=":material/arrow_forward:", type="primary", on_click=ke_halaman, args=("cari",))
             st.info("Sistem ini adalah alat bantu pembanding kasus untuk tenaga kesehatan, bukan pengganti diagnosis "
                     "dokter.", icon=":material/info:")
 
