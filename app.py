@@ -79,15 +79,15 @@ def run_dir(scenario, arch, tag=""):
 
 LABEL_ID = {"Normal": "Normal", "Bacteria": "Pneumonia Bakteri", "Virus": "Pneumonia Virus"}
 LABEL_PENDEK = {"Normal": "Normal", "Bacteria": "Bakteri", "Virus": "Virus"}
-WARNA = {"Normal": "#16A34A", "Bacteria": "#EA580C", "Virus": "#7C3AED"}
-WARNA_MODEL = {"MobileNetV2": "#475569", "EfficientNet-B0": "#C8962E", "DenseNet121": "#7B1C2E"}
-WARNA_SKEN = {"Skenario 1 (Original)": "#A8A29E", "Skenario 2 (Augmentasi)": "#7B1C2E",
-              "Skenario 3 (CLAHE + Augmentasi)": "#C8962E"}
+WARNA = {"Normal": "#1B8A68", "Bacteria": "#C9560F", "Virus": "#7C3AED"}
+WARNA_MODEL = {"MobileNetV2": "#2C6FB0", "EfficientNet-B0": "#F2A72E", "DenseNet121": "#D13F5A"}
+WARNA_SKEN = {"Skenario 1 (Original)": "#9DB2C9", "Skenario 2 (Augmentasi)": "#D13F5A",
+              "Skenario 3 (CLAHE + Augmentasi)": "#F2A72E"}
 SKEN_PENDEK = {"Skenario 1 (Original)": "S1 Original", "Skenario 2 (Augmentasi)": "S2 Augmentasi",
                "Skenario 3 (CLAHE + Augmentasi)": "S3 CLAHE + Aug"}
 URUT_MODEL = ["MobileNetV2", "EfficientNet-B0", "DenseNet121"]
 URUT_SKEN = list(SCENARIO_LABELS.values())
-MARUN = "#7B1C2E"
+MERAH = "#D13F5A"
 FIG = OUT / "figures"
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober",
@@ -117,11 +117,6 @@ IKON = {
                '<line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
 }
 
-# Warna latar kartu (seperti dashboard contoh): nama -> (latar, bingkai)
-# Semua kartu memakai satu warna (krem hangat + bingkai marun muda) agar tampilan seragam.
-_KREM = ("rgba(255,251,247,.96)", "#EAD7CC")
-TINT = {n: _KREM for n in ("rose", "slate", "gold", "teal", "white")}
-
 
 def _sel(kelas):
     """Selector CSS untuk container yang berisi penanda .card-marker (dengan kelas warna tertentu)."""
@@ -132,250 +127,28 @@ def _sel(kelas):
             f'[data-testid="stElementContainer"] {m})')
 
 
-CSS_KARTU = "\n".join(f"{_sel('.t-' + n)} {{background:{bg}; border-color:{bd};}}" for n, (bg, bd) in TINT.items())
-
 ASSETS = Path(__file__).parent / "assets"
-# logo sebagai data URI agar bisa dipakai di HTML (sidebar dan halaman pembuka)
-LOGO_URI = "data:image/svg+xml;base64," + base64.b64encode((ASSETS / "logo.svg").read_bytes()).decode()
-# ilustrasi X-ray dada (dipakai di kartu hero dan halaman pembuka)
-LATAR_URI = "data:image/jpeg;base64," + base64.b64encode((ASSETS / "latar_xray.jpg").read_bytes()).decode()
-# motif latar halaman: paru-paru kecil dan tanda plus medis, sangat samar
-_MOTIF = ('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">'
-          '<g fill="none" stroke="#7B1C2E" stroke-opacity=".055" stroke-width="1.6" stroke-linecap="round">'
-          '<path d="M30 14v9M30 23c-2 3-5 4-8 4M30 23c2 3 5 4 8 4"/>'
-          '<path d="M24 18c-7 1-12 9-12 18 0 7 4 11 9 11 4 0 6-3 6-8V22c0-3-1-4-3-4z"/>'
-          '<path d="M36 18c7 1 12 9 12 18 0 7-4 11-9 11-4 0-6-3-6-8V22c0-3 1-4 3-4z"/>'
-          '<path d="M90 78v16M82 86h16"/></g>'
-          '<g fill="#C8962E" fill-opacity=".16"><circle cx="90" cy="30" r="2"/><circle cx="30" cy="90" r="2"/></g></svg>')
-MOTIF_URI = "data:image/svg+xml;base64," + base64.b64encode(_MOTIF.encode()).decode()
-st.set_page_config(page_title="Temu Kembali X-Ray Pneumonia Anak", page_icon=Image.open(ASSETS / "logo.png"),
+
+
+def svg_uri(nama):
+    """Gambar SVG di folder assets sebagai data URI agar bisa dipakai di HTML dan CSS."""
+    return "data:image/svg+xml;base64," + base64.b64encode((ASSETS / nama).read_bytes()).decode()
+
+
+LOGO_URI = svg_uri("maskot.svg")       # maskot paru-paru
+KLINIK_URI = svg_uri("klinik.svg")     # maskot memeriksa X-ray (halaman pembuka dan dashboard)
+MOTIF_URI = svg_uri("motif.svg")       # motif latar halaman
+
+
+def pasang_css(nama):
+    css = (ASSETS / nama).read_text(encoding="utf-8")
+    st.markdown("<style>" + css.replace("__MOTIF__", MOTIF_URI).replace("__KARTU__", _sel("")) + "</style>",
+                unsafe_allow_html=True)
+
+
+st.set_page_config(page_title="Temu Kembali X-Ray Pneumonia Anak", page_icon=Image.open(ASSETS / "maskot.png"),
                    layout="wide", initial_sidebar_state="collapsed")   # menu samping tertutup; dibuka lewat panah
-# Seluruh CSS dibungkus tanda kurung agar .replace() di bawah berlaku untuk semua potongan teks yang disambung dengan +,
-# bukan hanya potongan terakhir (sebelumnya __MOTIF__/__LATAR__ di potongan pertama tidak pernah diganti).
-st.markdown(("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap');
-/* ---------- area utama: latar krem dengan motif paru-paru, tanda plus, dan titik (sama dengan halaman pembuka) ---------- */
-[data-testid="stAppViewContainer"] {
-  background:url("__MOTIF__") 0 0/120px 120px, linear-gradient(160deg,#FBF4F0 0%,#F3E4E0 100%);
-  background-attachment:fixed;}
-/* pindah halaman terasa langsung: tanpa efek pudar bawaan Streamlit pada isi halaman lama */
-[data-stale="true"] {opacity:1 !important; transition:none !important;}
-html {font-size:17px;}
-[data-testid="stHeader"] {background:transparent;}
-/* ikon toolbar (pojok kanan atas) berada di atas pita header marun, jadi putih */
-[data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#FFFFFF !important;}
-/* jarak atas memberi ruang untuk toolbar Streamlit (Share, menu) di pojok kanan atas */
-.block-container {padding:3.6rem clamp(1rem, 3vw, 3rem) 3rem; max-width:100%;}
-.serif {font-family:'Playfair Display', Georgia, 'Times New Roman', serif;}
-[data-testid="stImage"] img {max-width:100%; height:auto;}
-[data-testid="stAppDeployButton"], [data-testid="stDecoration"] {display:none;}
-
-/* ---------- sidebar merah marun, menu berkelompok ---------- */
-section[data-testid="stSidebar"] {box-shadow:4px 0 24px rgba(58,10,21,.35);
-  background:radial-gradient(circle at 20% 100%, rgba(200,150,46,.18), transparent 320px),
-             linear-gradient(180deg,#6A1627 0%,#4A0F1C 55%,#2E0710 100%);}
-section[data-testid="stSidebar"] * {color:#FFFFFF;}
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:1rem;}
-section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.15rem;}
-section[data-testid="stSidebar"] hr {border-color:rgba(255,255,255,.22); margin:.8rem 0;}
-section[data-testid="stSidebar"] .stButton button {
-  justify-content:flex-start; padding:.6rem 1rem; min-height:2.9rem; font-weight:500;
-  border-radius:12px; border:none; box-shadow:none;}
-section[data-testid="stSidebar"] .stButton button p {font-size:1.02rem;}
-section[data-testid="stSidebar"] .stButton button[kind="secondary"],
-section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {background:transparent;}
-section[data-testid="stSidebar"] .stButton button[kind="secondary"]:hover,
-section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover {background:rgba(255,255,255,.12);}
-section[data-testid="stSidebar"] .stButton button[kind="primary"],
-section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {background:#FFFFFF; font-weight:700;}
-section[data-testid="stSidebar"] .stButton button[kind="primary"] *,
-section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {color:#7B1C2E !important;}
-/* logo + nama aplikasi dinaikkan sebaris dengan tombol panah tutup sidebar (kanan atas) */
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:0; margin-top:-68px;}
-.brand {display:flex; gap:14px; align-items:center; margin-bottom:1.1rem; padding:0 3rem 1.1rem 0; min-height:58px;
-  border-bottom:1px solid rgba(244,210,122,.25);}
-.brand-logo {width:58px; height:58px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.45),
-  0 6px 16px rgba(0,0,0,.3);}
-.brand b {font-family:'Playfair Display', Georgia, serif; font-size:1.1rem; white-space:nowrap; font-weight:700; letter-spacing:.01em;}
-.brand span {font-size:.85rem; color:#F4D27A !important;}
-.side-label {font-size:.7rem; font-weight:800; letter-spacing:.08em; opacity:.8; margin:0; padding:.9rem 0 .9rem .2rem; line-height:1;}
-/* kelompok menu yang bisa dilipat: nama kelompok + panah kecil */
-section[data-testid="stSidebar"] [data-testid="stExpander"] details {border:none; background:transparent; border-radius:0;}
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary {padding:.75rem .2rem .35rem .2rem;
-  justify-content:flex-start; gap:.3rem; width:fit-content;}
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary > span {flex:none; width:auto;}
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary p {font-size:.8rem; font-weight:800;
-  letter-spacing:.1em; color:#F4D27A !important;}
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary svg {color:#F4D27A !important;}
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary svg {width:1rem; height:1rem; opacity:.85;}
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover p,
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover svg {opacity:1; color:#FFFFFF; fill:#FFFFFF;}
-section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {padding:0 0 .2rem 0;}
-section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {gap:.15rem;}
-.side-card {border:1px solid rgba(244,210,122,.3); background:rgba(255,255,255,.06); border-radius:14px;
-  padding:1rem 1.15rem; font-size:.92rem; line-height:1.6;}
-.side-card small {opacity:.75;} .side-card b {font-size:1.1rem; color:#F4D27A !important;}
-
-/* ---------- header: pita marun penuh selebar halaman, garis emas di bawahnya ---------- */
-/* margin negatif menghapus padding .block-container agar pita menempel ke tepi atas, kiri, dan kanan.
-   padding atas besar memberi ruang untuk tombol panah sidebar dan toolbar Streamlit di atas pita. */
-.tb {container-type:inline-size; container-name:pita; position:relative; overflow:hidden;
-  margin:-4.6rem calc(-1 * clamp(1rem, 3vw, 3rem)) 1.6rem; padding:4.2rem clamp(1rem, 3vw, 3rem) 1.4rem;
-  border-bottom:3px solid #C8962E; box-shadow:0 8px 24px rgba(74,15,28,.18);
-  background:radial-gradient(circle at 100% 0%, rgba(244,210,122,.18), transparent 320px),
-             linear-gradient(100deg,#4A0F1C 0%,#6E1628 55%,#7E1A2F 100%);}
-.topbar {display:flex; justify-content:space-between; align-items:center; gap:1.5rem; position:relative;}
-.topbar > div:first-child {flex:1 1 auto; min-width:0;}
-.topbar h2 {margin:0; padding:0; font-family:'Playfair Display', Georgia, serif; font-size:2.2rem; font-weight:700;
-  color:#FFFFFF; line-height:1.15;}
-.topbar p {margin:.3rem 0 0 0; color:rgba(255,255,255,.88); font-size:1rem;}
-.topbar .kanan {flex:none; display:flex; align-items:center; gap:.75rem; color:#FFFFFF; font-size:.88rem;
-  border:1px solid rgba(244,210,122,.55); background:rgba(255,255,255,.06); border-radius:999px;
-  padding:.5rem 1.3rem .5rem .55rem;}
-.topbar .kanan img {width:44px; height:44px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(244,210,122,.5);}
-.topbar .kanan b {font-size:.95rem; display:block;}
-.topbar .kanan span {color:#F4D27A;}
-@container pita (max-width: 760px) {
-  .tb .topbar {flex-direction:column; align-items:flex-start; gap:.8rem;}
-  .tb .topbar h2 {font-size:1.6rem;}
-}
-/* tombol panah tutup sidebar (di dalam sidebar gelap).
-   Logo + nama aplikasi dinaikkan sebaris dengan tombol ini, jadi tombol harus berada di lapisan paling atas
-   dan kotak .brand tidak boleh menangkap klik; tanpa ini klik jatuh ke logo dan sidebar tidak bisa ditutup. */
-[data-testid="stSidebarHeader"], [data-testid="stSidebarCollapseButton"] {position:relative; z-index:20;}
-.brand {pointer-events:none;}
-[data-testid="stSidebarCollapseButton"] {display:block !important; visibility:visible !important;}
-[data-testid="stSidebarCollapseButton"] button {
-  background:rgba(255,255,255,.12); border:1px solid rgba(244,210,122,.45); border-radius:10px;
-  width:2.3rem; height:2.3rem; display:flex; align-items:center; justify-content:center; transition:background .15s;}
-[data-testid="stSidebarCollapseButton"] button:hover {background:rgba(255,255,255,.25);}
-[data-testid="stSidebarCollapseButton"] button * {color:#FFFFFF !important;}
-/* tombol panah buka sidebar (di atas latar krem) */
-[data-testid="stSidebarCollapsedControl"] button {
-  background:#6E1628; border:1px solid rgba(244,210,122,.7); border-radius:10px; width:2.3rem; height:2.3rem;
-  display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(74,15,28,.25);}
-[data-testid="stSidebarCollapsedControl"] button:hover {background:#8A1F35;}
-[data-testid="stSidebarCollapsedControl"] button * {color:#FFFFFF !important;}
-/* tombol "Halaman pembuka": melayang di kiri atas, di sebelah tombol panah sidebar */
-.st-key-ke_pembuka {position:fixed; top:var(--pembuka-top, 1.5rem); left:4.6rem; z-index:1000001; width:auto !important;}
-.st-key-ke_pembuka button {background:#6E1628; border:1px solid rgba(244,210,122,.7); border-radius:10px;
-  min-height:2.3rem; height:2.3rem; padding:0 .85rem; box-shadow:0 4px 12px rgba(74,15,28,.25);}
-.st-key-ke_pembuka button:hover {background:#8A1F35; border-color:#F4D27A;}
-.st-key-ke_pembuka button, .st-key-ke_pembuka button * {color:#FFFFFF !important; font-size:.85rem;}
-/* saat sidebar terbuka, tombol ini disembunyikan (di sidebar sudah ada tombol yang sama) */
-body:has(section[data-testid="stSidebar"][aria-expanded="true"]) .st-key-ke_pembuka {display:none;}
-
-/* ---------- kartu (container dengan penanda .card-marker) ---------- */
-""" + _sel("") + """ {border:1px solid #EAD7CC; border-radius:18px; padding:1.2rem 1.35rem;
-  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
-""" + CSS_KARTU + """
-[data-testid="stElementContainer"]:has(.card-marker) {display:none;}
-
-/* kotak "Cara memakai halaman ini": merah marun agar mudah terlihat */
-[data-testid="stElementContainer"]:has(.petunjuk-marker) {display:none;}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] details {
-  border:1px solid #7B1C2E; border-radius:10px; overflow:hidden; background:#FFFFFF;
-  box-shadow:0 4px 14px rgba(94,18,34,.15);}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary {
-  background:#7B1C2E;}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary:hover {
-  background:#951F36;}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary,
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] summary * {
-  color:#FFFFFF !important; font-weight:700;}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .petunjuk-marker) > [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-  padding-top:.9rem;}
-/* kolom yang berisi kartu turun ke baris baru bila layar sempit (tidak berdesakan) */
-[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .card-marker) {flex-wrap:wrap; row-gap:1rem;}
-[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has(.card-marker) {min-width:min(100%, 300px);}
-.card-title {font-family:'Playfair Display', Georgia, serif; font-weight:700; font-size:1.3rem; color:#2B1218; margin:0 0 .2rem 0;}
-.card-sub {color:#7A5A61; font-size:.84rem; margin:0 0 .6rem 0;}
-
-/* ---------- hero ---------- */
-.hero {position:relative; overflow:hidden; border-radius:22px; padding:2.2rem clamp(1.3rem, 3vw, 2.6rem) 2rem;
-  margin-bottom:1.4rem; color:#FFFFFF; box-shadow:0 14px 34px rgba(58,10,21,.28); border:1px solid rgba(244,210,122,.25);
-  background:linear-gradient(90deg, #2A060E 0%, rgba(42,6,14,.94) 34%, rgba(58,10,21,.55) 62%, rgba(58,10,21,.05) 100%),
-             url("__LATAR__") right center/cover no-repeat, #4A0F1C;}
-.hero-label, .hero small {display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#F4D27A;
-  border:1px solid rgba(244,210,122,.5); border-radius:999px; padding:.35rem .9rem; margin-bottom:1rem;}
-.hero h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(1.7rem, 3.1vw, 2.9rem);
-  font-weight:700; line-height:1.18; margin:0 0 .8rem 0; padding:0; max-width:880px;}
-.hero h1 em {font-style:normal; color:#F4D27A;}
-.hero p {margin:0 0 1.4rem 0; color:rgba(255,255,255,.88); max-width:680px; font-size:1.05rem; line-height:1.65;}
-.hero-angka {display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:.9rem; max-width:740px;}
-.hero-angka div {background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:14px;
-  padding:.85rem 1rem; backdrop-filter:blur(4px);}
-.hero-angka b {display:block; font-size:1.9rem; font-weight:800; color:#F4D27A; line-height:1.15;}
-.hero-angka span {font-size:.86rem; color:rgba(255,255,255,.78);}
-.hero-ket {position:absolute; right:1.6rem; bottom:1rem; font-size:.74rem; color:#F4D27A; opacity:.9;}
-.chip {display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(244,210,122,.45); color:#FFFFFF;
-  font-size:.76rem; font-weight:700; padding:3px 10px; border-radius:999px; margin:0 .35rem .35rem 0;}
-
-/* ---------- kartu angka ---------- */
-.stat {border:1px solid #EAD7CC; border-radius:20px; padding:1.4rem 1.6rem 1.5rem; height:calc(100% - .9rem); margin-bottom:.9rem;
-  background:rgba(255,251,247,.96); box-shadow:0 6px 20px rgba(94,18,34,.07);}
-.stat-top {display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem;}
-.stat-label {color:#5A3A41; font-size:1rem; font-weight:600; padding-top:.2rem;}
-.stat-icon {width:54px; height:54px; border-radius:14px; background:#7B1C2E; display:flex; align-items:center; justify-content:center; flex:none;}
-.stat-value {font-size:2.5rem; font-weight:800; color:#1F1114; margin:.4rem 0 .1rem 0; line-height:1.1;}
-.stat-value.kecil {font-size:1.6rem; padding:.5rem 0 .3rem 0;}
-.stat-sub {color:#6B4A51; font-size:.92rem; margin:.2rem 0 .8rem 0;}
-.bar {height:8px; background:rgba(123,28,46,.10); border-radius:999px; overflow:hidden;}
-.bar div {height:100%; border-radius:999px; background:#7B1C2E;}
-[data-testid="stHorizontalBlock"]:has(.stat) {flex-wrap:wrap; row-gap:1rem;}
-[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="column"],
-[data-testid="stHorizontalBlock"]:has(.stat) > [data-testid="stColumn"] {min-width:210px;}
-
-/* ---------- kotak angka kecil ---------- */
-.minis {display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:.8rem; margin:.4rem 0 1rem 0;}
-.mini {background:#F8EEE8; border:1px solid #EAD7CC; border-radius:10px; padding:.75rem .95rem;}
-.mini span {display:block; color:#4A2A31; font-size:.82rem;}
-.mini b {display:block; color:#7B1C2E; font-size:1.65rem; font-weight:800; line-height:1.2;}
-.mini i {font-style:normal; font-size:.74rem; background:rgba(123,28,46,.08); color:#7B1C2E; border-radius:4px; padding:1px 6px;}
-
-/* ---------- daftar batang (peringkat) ---------- */
-.bl-row {display:grid; grid-template-columns:minmax(120px, 1.3fr) 2fr 52px; gap:.7rem; align-items:center; padding:.28rem 0;}
-.bl-lab {font-size:.88rem; color:#2B1218;} .bl-lab small {color:#8A6A71; font-size:.72rem;}
-.bl-bar {height:9px; background:rgba(0,0,0,.07); border-radius:3px; overflow:hidden;}
-.bl-bar div {height:100%; border-radius:3px;}
-.bl-val {text-align:right; font-weight:700; font-size:.86rem; color:#2B1218;}
-.legend {font-size:.78rem; color:#7A5A61; margin:.5rem 0 1rem 0;}
-.legend span {display:inline-block; width:9px; height:9px; border-radius:2px; margin:0 .25rem 0 .6rem;}
-
-/* ---------- langkah cara kerja ---------- */
-.steps {display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:.8rem; margin-bottom:1rem;}
-.step {border:1px solid #EAD7CC; border-radius:14px; padding:1rem 1.05rem; background:#F8EEE8;}
-.step b {display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%;
-  background:#7B1C2E; color:#FFFFFF; font-size:1rem; font-weight:800; margin-bottom:.5rem;}
-.step strong {display:block; color:#5E1222; margin:.2rem 0 .3rem 0;}
-.step p {margin:0; color:#5A3A41; font-size:.82rem; line-height:1.5;}
-
-/* ---------- kartu model ---------- */
-.models {display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:.8rem; margin-bottom:1rem;}
-.mcard {border:1px solid #EAD7CC; border-radius:14px; padding:1rem 1.1rem; background:#F8EEE8;}
-.mcard h4 {margin:0 0 .4rem 0; padding:0; font-size:1.05rem; color:#7B1C2E;}
-.mcard ul {margin:0 0 .5rem 1rem; padding:0; font-size:.86rem; color:#3B2228;}
-.mcard p {margin:0; font-size:.8rem; color:#7A5A61;}
-
-.badge {display:inline-block; padding:2px 10px; border-radius:999px; color:#fff; font-size:.78rem; font-weight:600;}
-.small {color:#6B4A51; font-size:.82rem;}
-.stTabs [data-baseweb="tab"][aria-selected="true"] {color:#7B1C2E;}
-.stTabs [data-baseweb="tab-highlight"] {background:#7B1C2E;}
-h3.judul {font-size:1.45rem; font-weight:800; color:#2B1218; margin:1.2rem 0 .3rem 0; padding:0 0 .4rem 0;
-  border-bottom:2px solid rgba(123,28,46,.25);}
-
-@media (max-width: 900px) {
-  .stat-value {font-size:2rem;}
-  .hero {background:linear-gradient(90deg, rgba(42,6,14,.95), rgba(42,6,14,.8)), url("__LATAR__") right center/cover, #4A0F1C;}
-  .hero-ket {display:none;}
-}
-@media (max-width: 640px) {
-  [data-testid="stHorizontalBlock"] {flex-wrap:wrap;}
-  .bl-row {grid-template-columns:1fr 1fr 46px;}
-}
-</style>
-""").replace("__MOTIF__", MOTIF_URI).replace("__LATAR__", LATAR_URI), unsafe_allow_html=True)
+pasang_css("gaya.css")
 
 
 # ---------------------------------------------------------------- format angka
@@ -574,11 +347,10 @@ def tanggal():
 
 
 def stat_card(label, value, sub, ikon, warna, persen, kecil=False):
-    svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" '
+    svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2A4D" stroke-width="2.3" '
            f'stroke-linecap="round" stroke-linejoin="round">{IKON[ikon]}</svg>')
-    # latar dan bingkai = warna kartu yang dibuat transparan (akhiran hex 12 ≈ 7%, 40 ≈ 25%)
-    # semua kartu angka satu warna (marun); parameter warna dibiarkan agar pemanggil lama tetap jalan
-    return (f'<div class="stat"><div class="stat-top"><div class="stat-label">{label}</div>'
+    # warna kartu dipasang sebagai color; latar, ikon, dan batangnya diatur di assets/gaya.css
+    return (f'<div class="stat" style="color:{warna}"><div class="stat-top"><div class="stat-label">{label}</div>'
             f'<div class="stat-icon">{svg}</div></div>'
             f'<div class="stat-value{" kecil" if kecil else ""}">{value}</div><div class="stat-sub">{sub}</div>'
             f'<div class="bar"><div style="width:{persen:.1f}%"></div></div></div>')
@@ -625,21 +397,21 @@ def masuk_ke(page):
 
 
 def topbar(judul, sub):
-    st.markdown(f"""<div class="tb"><div class="topbar"><div><h2>{judul}</h2><p>{sub}</p></div>
-<div class="kanan"><img src="{LOGO_URI}" alt=""><div><b>Informatika · Universitas Muhammadiyah Malang</b>
-<span>{tanggal()}</span></div></div></div></div>""",
-                unsafe_allow_html=True)
     # tombol kembali ke halaman pembuka; posisinya diatur CSS (.st-key-ke_pembuka) di kiri atas
     st.button("Halaman pembuka", key="ke_pembuka", icon=":material/arrow_back:", on_click=ke_pembuka)
+    st.markdown(f"""<div class="tb"><div class="topbar"><div><h2>{judul}</h2><p>{sub}</p></div>
+<div class="plester"><div><b>Informatika UMM</b>{tanggal()}</div></div></div></div>""",
+                unsafe_allow_html=True)
 
 
 def gaya(ch, tinggi=300):
     """Gaya seragam untuk grafik Altair."""
     return (ch.properties(height=tinggi, background="transparent", padding={"left": 12, "right": 8, "top": 5, "bottom": 5})
+            .configure(font="Nunito, Segoe UI, sans-serif")
             .configure_view(strokeWidth=0)
-            .configure_axis(labelColor="#5A3A41", titleColor="#5A3A41", gridColor="#EBDADD", domainColor="#D9C3C8",
-                            labelFontSize=11, titleFontSize=11)
-            .configure_legend(labelColor="#3B2228", titleColor="#3B2228", orient="top", labelFontSize=11))
+            .configure_axis(labelColor="#55627F", titleColor="#55627F", gridColor="#DCE8F2", domainColor="#9DB2C9",
+                            labelFontSize=13, titleFontSize=13)
+            .configure_legend(labelColor="#1F2A4D", titleColor="#1F2A4D", orient="top", labelFontSize=13, labelLimit=280, columns=2))
 
 
 # ---------------------------------------------------------------- model aktif
@@ -680,68 +452,12 @@ def halaman_pembuka():
     s = baca_split()
     ring = ringkasan()
     top = ring.loc[ring["Macro F1 mean"].idxmax()]
-    st.markdown("""<style>
-section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
-[data-testid="stAppViewContainer"] {background:url("__MOTIF__") 0 0/120px 120px, linear-gradient(160deg,#FBF4F0,#F3E4E0);}
-[data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#7B1C2E !important;}
-.block-container {padding:0 !important; max-width:100% !important;}
-[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {gap:0;}
-[data-testid="stHorizontalBlock"]:has(.pb-kiri) {gap:0;}
-/* kolom kanan: isi di tengah secara vertikal */
-[data-testid="stHorizontalBlock"]:has(.pb-kiri) > [data-testid="stColumn"]:nth-child(2) {
-  box-sizing:border-box; padding:3rem clamp(1.5rem, 6vw, 6rem);}
-[data-testid="stHorizontalBlock"]:has(.pb-kiri) > [data-testid="stColumn"]:nth-child(2) > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {
-  min-height:calc(100vh - 6rem); justify-content:center; gap:.9rem;}
-[data-testid="stHorizontalBlock"]:has(.pb-kiri) .stButton button {min-height:3rem; border-radius:12px; font-weight:700; font-size:1rem;}
-
-/* panel kiri */
-.pb-kiri {position:relative; overflow:hidden; min-height:100vh; box-sizing:border-box; color:#FFFFFF;
-  display:flex; flex-direction:column; justify-content:space-between; padding:2.4rem clamp(1.5rem, 5vw, 4.5rem);
-  background:
-    linear-gradient(90deg, rgba(42,6,14,.96) 0%, rgba(42,6,14,.85) 45%, rgba(58,10,21,.35) 100%),
-    url("__LATAR__") 70% center/cover no-repeat, #3A0A15;}
-.pb-besar {position:absolute; right:-40px; bottom:-30px; width:300px; opacity:.07; transform:rotate(-12deg);
-  animation:melayang 7s ease-in-out infinite;}
-@keyframes melayang {0%,100% {transform:rotate(-12deg) translateY(0);} 50% {transform:rotate(-9deg) translateY(-14px);}}
-.pb-merek {display:flex; align-items:center; gap:.8rem; position:relative; z-index:1;}
-.pb-merek img {width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.25);}
-.pb-merek b {font-family:'Playfair Display', Georgia, serif; font-size:1.2rem; display:block;} .pb-merek span {font-size:.8rem; opacity:.8;}
-.pb-isi {position:relative; z-index:1; max-width:620px; padding:2.5rem 0;}
-.pb-label {display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#F4D27A;
-  border:1px solid rgba(244,210,122,.45); border-radius:999px; padding:.3rem .8rem; margin-bottom:1.1rem;}
-.pb-isi h1 {font-family:'Playfair Display', Georgia, serif; color:#FFFFFF; font-size:clamp(1.7rem, 2.5vw, 2.45rem); font-weight:700; line-height:1.18; margin:0 0 .8rem 0; padding:0;}
-.pb-isi h1 em {font-style:normal; color:#F4D27A;}
-.pb-isi p {color:rgba(255,255,255,.85); font-size:1.02rem; line-height:1.65; margin:0 0 1.6rem 0;}
-.pb-angka {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.8rem; max-width:560px;}
-.pb-angka div {background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:14px;
-  padding:.85rem 1rem; backdrop-filter:blur(4px);}
-.pb-angka b {display:block; font-size:1.55rem; font-weight:800; color:#FFFFFF; line-height:1.15;}
-.pb-angka span {font-size:.76rem; color:rgba(255,255,255,.75);}
-.pb-kaki {position:relative; z-index:1; font-size:.78rem; opacity:.7;}
-
-/* panel kanan */
-.pb-kanan-logo {width:64px; height:64px; border-radius:16px; box-shadow:0 10px 24px rgba(123,28,46,.25);}
-.pb-kanan h2 {font-family:'Playfair Display', Georgia, serif; font-size:2.2rem; font-weight:700; color:#2B1218; margin:1rem 0 .3rem 0; padding:0;}
-.pb-kanan > p {color:#7A5A61; margin:0 0 1.4rem 0; line-height:1.6;}
-.pb-fitur {display:flex; gap:.9rem; align-items:flex-start; padding:.75rem .9rem; border-radius:12px;
-  background:rgba(255,255,255,.75); border:1px solid #EBD3D3; margin-bottom:.6rem; box-shadow:0 4px 14px rgba(123,28,46,.06);}
-.pb-fitur i {flex:none; width:38px; height:38px; border-radius:10px; background:#7B1C2E; display:flex;
-  align-items:center; justify-content:center;}
-.pb-fitur b {display:block; color:#2B1218; font-size:.95rem;} .pb-fitur span {color:#7A5A61; font-size:.83rem;}
-.pb-catatan {color:#9A7A81; font-size:.78rem; text-align:center; margin:.2rem 0 0 0;}
-@media (max-width: 640px) {
-  .pb-kiri {min-height:auto;}
-  [data-testid="stHeader"] button, [data-testid="stHeader"] svg, [data-testid="stHeader"] span {color:#FFFFFF !important;}
-  [data-testid="stHorizontalBlock"]:has(.pb-kiri) > [data-testid="stColumn"]:nth-child(2) > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {min-height:auto;}
-  .pb-angka b {font-size:1.2rem;}
-}
-</style>""".replace("__MOTIF__", MOTIF_URI).replace("__LATAR__", LATAR_URI), unsafe_allow_html=True)
+    pasang_css("pembuka.css")
 
     kiri, kanan = st.columns([1.15, 1], gap="small")
     kiri.markdown(f"""<div class="pb-kiri">
 <div class="pb-merek"><img src="{LOGO_URI}" alt="logo"><div><b>X-Ray Pneumonia</b><span>Temu Kembali Citra Anak</span></div></div>
 <div class="pb-isi">
-<div class="pb-label">CONTENT-BASED IMAGE RETRIEVAL</div>
 <h1>Temu Kembali Citra X-Ray Dada Berbasis Konten untuk Pendukung Diagnosis <em>Pneumonia Bakteri dan Virus pada Anak</em> Menggunakan Fine-Tuning CNN dan Relevance Feedback</h1>
 <p>Cari kasus X-ray lama yang paling mirip beserta diagnosisnya sebagai pembanding bagi tenaga kesehatan.
 Dibangun dengan fine-tuning CNN (MobileNetV2, EfficientNet-B0, DenseNet121) dan relevance feedback Rocchio.</p>
@@ -754,16 +470,16 @@ Dibangun dengan fine-tuning CNN (MobileNetV2, EfficientNet-B0, DenseNet121) dan 
 </div>""", unsafe_allow_html=True)
 
     def fitur(ikon, judul, isi):
-        svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" '
+        svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2A4D" stroke-width="2.3" '
                f'stroke-linecap="round" stroke-linejoin="round">{IKON_PEMBUKA[ikon]}</svg>')
         return f'<div class="pb-fitur"><i>{svg}</i><div><b>{judul}</b><span>{isi}</span></div></div>'
 
     with kanan:
-        st.markdown(f"""<div class="pb-kanan"><img class="pb-kanan-logo" src="{LOGO_URI}" alt="logo">
-<h2>Selamat datang</h2>
+        st.markdown(f"""<div class="pb-kanan"><img class="pb-gambar" src="{KLINIK_URI}" alt="Maskot paru-paru memeriksa foto X-ray">
+<h2>Halo, selamat datang!</h2>
 <p>Unggah X-ray dada anak, lihat kasus yang paling mirip dari arsip {num(s.loc['train', 'Total'])} X-ray berlabel,
 lalu perbaiki hasilnya dengan umpan balik Anda.</p>
-{fitur("cari", "Cari kasus mirip", "Satu X-ray → 10 kasus termirip lengkap dengan diagnosisnya")}
+{fitur("cari", "Cari kasus mirip", "Satu X-ray, 10 kasus termirip beserta diagnosisnya")}
 {fitur("banyak", "Uji banyak foto", "Periksa hingga 30 X-ray sekaligus dan unduh hasilnya (CSV)")}
 {fitur("umpan", "Umpan balik Rocchio", "Tandai hasil yang cocok, pencarian diperbaiki otomatis")}
 </div>""", unsafe_allow_html=True)
@@ -805,15 +521,15 @@ def pilih_model_ui():
 
 # ---------------------------------------------------------------- menu samping
 MENU = [
-    ("UTAMA", [("dashboard", "Dashboard", ":material/home:")]),
-    ("PENGUJIAN", [("cari", "Cari kasus mirip", ":material/image_search:"),
+    ("Utama", [("dashboard", "Dashboard", ":material/home:")]),
+    ("Pengujian", [("cari", "Cari kasus mirip", ":material/image_search:"),
                    ("batch", "Uji banyak foto", ":material/photo_library:")]),
-    ("MODEL", [("model", "Model yang dipakai", ":material/model_training:"),
+    ("Model", [("model", "Model yang dipakai", ":material/model_training:"),
                ("performa", "Performa model", ":material/leaderboard:"),
                ("skenario", "Perbandingan skenario", ":material/compare:"),
                ("umpan", "Umpan balik", ":material/autorenew:")]),
-    ("DATA", [("dataset", "Dataset & proses", ":material/dataset:")]),
-    ("BANTUAN", [("panduan", "Panduan penggunaan", ":material/menu_book:"),
+    ("Data", [("dataset", "Dataset & proses", ":material/dataset:")]),
+    ("Bantuan", [("panduan", "Panduan penggunaan", ":material/menu_book:"),
                  ("tentang", "Tentang sistem", ":material/info:")]),
 ]
 HALAMAN_ADA = {k for _, isi in MENU for k, _, _ in isi}
@@ -851,7 +567,7 @@ def halaman_dashboard():
 - **Pembagian data** dan **Peringkat 9 model** di bawahnya, lalu **Cara kerja sistem** dalam 5 langkah.
 - Klik tombol **Lihat …** pada tiap kotak untuk membuka halaman yang lebih rinci.""")
     s = baca_split()
-    st.markdown(f"""<div class="hero"><div class="hero-label">CONTENT-BASED IMAGE RETRIEVAL · PNEUMONIA ANAK</div>
+    st.markdown(f"""<div class="hero"><div class="hero-teks">
 <h1>Temukan kasus X-ray dada anak yang paling mirip: <em>normal</em>, <em>pneumonia bakteri</em>, atau <em>pneumonia virus</em></h1>
 <p>Sistem ini mencari X-ray lama yang paling mirip dengan X-ray yang diperiksa, lengkap dengan diagnosisnya, sebagai
 pembanding bagi tenaga kesehatan. Tersedia {len(TERSEDIA)} model CNN hasil <i>fine-tuning</i> dari bobot ImageNet,
@@ -862,7 +578,7 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
 <div><b>{pct(TERBAIK['Macro F1 mean'])}</b><span>macro F1 model terbaik</span></div>
 <div><b>{pct(TERBAIK['mAP mean'])}</b><span>mAP temu kembali</span></div>
 </div>
-<div class="hero-ket">Ilustrasi: X-ray dada · area pneumonia</div>
+</div><img class="hero-gambar" src="{KLINIK_URI}" alt="Maskot paru-paru memeriksa foto X-ray">
 </div>""", unsafe_allow_html=True)
 
     t = s.loc["Total"]
@@ -871,7 +587,7 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
     seeds, n_runs = info_seed()
     ars = info_arsitektur()
     baris_kartu([
-        ("Total X-ray", num(tot), "dataset Kermany dkk. (2018)", "image", MARUN, 100),
+        ("Total X-ray", num(tot), "dataset Kermany dkk. (2018)", "image", MERAH, 100),
         ("Normal", num(t["Normal"]), f"{kom(t['Normal'] / tot * 100)}% dari total", "shield", WARNA["Normal"],
          t["Normal"] / tot * 100),
         ("Pneumonia Bakteri", num(t["Bacteria"]), f"{kom(t['Bacteria'] / tot * 100)}% dari total", "alert",
@@ -879,13 +595,13 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
         ("Pneumonia Virus", num(t["Virus"]), f"{kom(t['Virus'] / tot * 100)}% dari total", "dot", WARNA["Virus"],
          t["Virus"] / tot * 100),
         ("Arsip pencarian", num(s.loc["train", "Total"]), f"data latih · {num(s.loc['train', 'Pasien'])} pasien",
-         "archive", "#C8962E", s.loc["train", "Total"] / tot * 100),
+         "archive", "#F2A72E", s.loc["train", "Total"] / tot * 100),
         ("Model dilatih", num(n_runs), f"{RING['Model'].nunique()} CNN × {RING['Skenario'].nunique()} skenario × "
-         f"{len(seeds)} seed", "layers", "#475569", 100),
+         f"{len(seeds)} seed", "layers", "#2C6FB0", 100),
         ("Model terbaik", terbaik, f"{SKEN_PENDEK[TERBAIK['Skenario']]} · F1 validasi {pct(TERBAIK['Val Macro F1 mean'])}",
-         "trophy", "#BE4B62", TERBAIK["Val Macro F1 mean"] * 100, True),
+         "trophy", "#8B5CC7", TERBAIK["Val Macro F1 mean"] * 100, True),
         ("Macro F1 uji terbaik", pct(TERBAIK["Macro F1 mean"]),
-         f"mAP {pct(TERBAIK['mAP mean'])} · {num(s.loc['test', 'Total'])} citra uji", "target", "#0F766E",
+         f"mAP {pct(TERBAIK['mAP mean'])} · {num(s.loc['test', 'Total'])} citra uji", "target", "#168C86",
          TERBAIK["Macro F1 mean"] * 100),
     ])
 
@@ -895,20 +611,20 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
         bagian = pd.DataFrame({"Bagian": ["Latih (arsip)", "Validasi", "Uji"],
                                "Jumlah": [s.loc[k, "Total"] for k in ("train", "val", "test")],
                                "Pasien": [s.loc[k, "Pasien"] for k in ("train", "val", "test")]})
-        warna_bag = [MARUN, "#C8962E", "#475569"]
+        warna_bag = [MERAH, "#F2A72E", "#2C6FB0"]
         a, b = st.columns([1, 1.1])
-        donat = alt.Chart(bagian).mark_arc(innerRadius=62, outerRadius=105, stroke="#fff", strokeWidth=2).encode(
+        donat = alt.Chart(bagian).mark_arc(innerRadius=48, outerRadius=80, stroke="#fff", strokeWidth=2).encode(
             theta="Jumlah:Q", color=alt.Color("Bagian:N", scale=alt.Scale(domain=list(bagian["Bagian"]), range=warna_bag),
                                               legend=None),
             tooltip=["Bagian", alt.Tooltip("Jumlah:Q", format=","), alt.Tooltip("Pasien:Q", format=",")])
-        tengah = alt.Chart(pd.DataFrame({"t": [num(tot)]})).mark_text(fontSize=26, fontWeight="bold",
-                                                                     color="#1F1114").encode(text="t:N")
-        a.altair_chart(gaya(alt.layer(donat, tengah), 230), use_container_width=True, theme=None)
+        tengah = alt.Chart(pd.DataFrame({"t": [num(tot)]})).mark_text(fontSize=22, fontWeight="bold",
+                                                                     color="#1F2A4D").encode(text="t:N")
+        a.altair_chart(gaya(alt.layer(donat, tengah), 190), use_container_width=True, theme=None)
         b.markdown("<br>" + "".join(
             f'<div class="bl-row" style="grid-template-columns:1fr auto"><div class="bl-lab">'
             f'<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:{w};margin-right:6px"></span>'
             f'{r.Bagian}</div><div class="bl-val" style="text-align:right">{num(r.Jumlah)} · {kom(r.Jumlah / tot * 100)}%'
-            f'<br><small style="font-weight:400;color:#8A6A71">{num(r.Pasien)} pasien</small></div></div>'
+            f'<br><small style="font-weight:400;color:#55627F">{num(r.Pasien)} pasien</small></div></div>'
             for r, w in zip(bagian.itertuples(), warna_bag)), unsafe_allow_html=True)
 
     with card(kanan, "gold"):
@@ -921,12 +637,12 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
     st.write("")
     with card(warna="rose"):
         judul_kartu("Cara kerja sistem")
-        langkah = [("#475569", "Input X-ray", "Unggah X-ray dada anak atau pilih contoh dari data uji."),
-                   ("#C8962E", "Pra-proses", "Diubah ke abu-abu 256×256, lalu 224×224 untuk CNN. Skenario 3 diberi CLAHE."),
-                   ("#16A34A", "Ekstraksi ciri", "CNN hasil fine-tuning mengubah gambar menjadi embedding "
+        langkah = [("#2C6FB0", "Input X-ray", "Unggah X-ray dada anak atau pilih contoh dari data uji."),
+                   ("#F2A72E", "Pra-proses", "Diubah ke abu-abu 256×256, lalu 224×224 untuk CNN. Skenario 3 diberi CLAHE."),
+                   ("#1B8A68", "Ekstraksi ciri", "CNN hasil fine-tuning mengubah gambar menjadi embedding "
                     f"({num(min(a['embed'] for a in ars.values()))}–{num(max(a['embed'] for a in ars.values()))} angka)."),
-                   ("#BE4B62", "Cari termirip", f"Embedding dibandingkan dengan {num(len(g_lab))} X-ray arsip memakai cosine similarity."),
-                   ("#0F766E", "Umpan balik", "Pengguna menandai hasil yang cocok; kueri diperbaiki dengan algoritma Rocchio.")]
+                   ("#8B5CC7", "Cari termirip", f"Embedding dibandingkan dengan {num(len(g_lab))} X-ray arsip memakai cosine similarity."),
+                   ("#168C86", "Umpan balik", "Pengguna menandai hasil yang cocok; kueri diperbaiki dengan algoritma Rocchio.")]
         st.markdown('<div class="steps">' + "".join(
             f'<div class="step"><b>{i}</b><strong>{j}</strong><p>{p}</p></div>'
             for i, (w, j, p) in enumerate(langkah, 1)) + "</div>", unsafe_allow_html=True)
@@ -1236,7 +952,7 @@ def halaman_model():
         g = RING[RING["Model"] == m]
         kartu.append((m, f"{kom(PARAM[m][0])} jt", f"parameter · embedding {num(PARAM[m][1])}", ik, w,
                       g["Macro F1 mean"].max() * 100))
-    kartu.append(("Skenario data latih", str(len(URUT_SKEN)), "Original · Augmentasi · CLAHE + Aug", "sliders", "#BE4B62", 100))
+    kartu.append(("Skenario data latih", str(len(URUT_SKEN)), "Original · Augmentasi · CLAHE + Aug", "sliders", "#8B5CC7", 100))
     baris_kartu(kartu)
     st.caption("Batang di bawah kartu model = macro F1 uji tertinggi model itu dari ketiga skenario.")
 
@@ -1341,8 +1057,8 @@ def halaman_performa():
             x=alt.X("Nilai:Q", scale=alt.Scale(domain=[0, 100]), title=f"{metrik} (%)"),
             color=alt.Color("Skenario:N", scale=alt.Scale(domain=URUT_SKEN, range=list(WARNA_SKEN.values())), title=None),
             tooltip=["Model", "Skenario", alt.Tooltip("Nilai:Q", format=".1f"), alt.Tooltip("Std:Q", format=".1f", title="± std")])
-        galat = dasar.mark_rule(color="#1F1114", strokeWidth=1.2).encode(x="Bawah:Q", x2="Atas:Q")
-        label = dasar.mark_text(align="left", dx=4, fontSize=10, color="#3B2228").encode(
+        galat = dasar.mark_rule(color="#1F2A4D", strokeWidth=1.2).encode(x="Bawah:Q", x2="Atas:Q")
+        label = dasar.mark_text(align="left", dx=4, fontSize=10, color="#1F2A4D").encode(
             x="Atas:Q", text=alt.Text("Nilai:Q", format=".1f"))
         st.altair_chart(gaya(batang + galat + label, 330), use_container_width=True, theme=None)
 
@@ -1382,11 +1098,11 @@ def halaman_performa():
         dasar = alt.Chart(long).encode(x=alt.X("Prediksi:N", sort=urut, axis=alt.Axis(orient="top", labelAngle=0)),
                                        y=alt.Y("Aktual:N", sort=urut))
         kotak = dasar.mark_rect(stroke="#fff", strokeWidth=2).encode(
-            color=alt.Color("Jumlah:Q", scale=alt.Scale(range=["#FBE4E8", "#7B1C2E"]), legend=None),
+            color=alt.Color("Jumlah:Q", scale=alt.Scale(range=["#FFE3E8", "#D13F5A"]), legend=None),
             tooltip=["Aktual", "Prediksi", "Jumlah"])
         teks = dasar.mark_text(fontSize=18, fontWeight="bold").encode(
             text="Jumlah:Q", color=alt.condition(alt.datum.Jumlah > float(cm.values.max() * 0.45), alt.value("#FFFFFF"),
-                                                 alt.value("#3B2228")))
+                                                 alt.value("#1F2A4D")))
         st.altair_chart(gaya(kotak + teks, 270), use_container_width=True, theme=None)
         benar = int(np.trace(cm.values))
         st.caption(f"Diagonal = prediksi benar ({benar} dari {n} citra).")
@@ -1402,7 +1118,7 @@ def halaman_performa():
             xOffset=alt.XOffset("Metrik:N", sort=["Presisi", "Recall", "F1"]),
             y=alt.Y("Nilai:Q", scale=alt.Scale(domain=[0, 100]), title="%"),
             color=alt.Color("Metrik:N", scale=alt.Scale(domain=["Presisi", "Recall", "F1"],
-                                                        range=["#C8962E", "#475569", "#7B1C2E"]), title=None),
+                                                        range=["#F2A72E", "#2C6FB0", "#D13F5A"]), title=None),
             tooltip=["Kelas", "Metrik", alt.Tooltip("Nilai:Q", format=".1f")])
         st.altair_chart(gaya(ch, 200), use_container_width=True, theme=None)
         tukar = int(cm.loc["Bacteria", "Virus"] + cm.loc["Virus", "Bacteria"])
@@ -1421,8 +1137,8 @@ def halaman_performa():
         h1["Data"] = h1["Data"].map({"train_loss": "Latih", "val_loss": "Validasi"})
         garis = alt.Chart(h1).mark_line(point=True).encode(
             x=alt.X("epoch:Q", title="Epoch", axis=alt.Axis(tickMinStep=1)), y=alt.Y("Loss:Q"),
-            color=alt.Color("Data:N", scale=alt.Scale(range=["#C8962E", "#7B1C2E"]), title=None))
-        aturan = alt.Chart(pd.DataFrame({"e": [best_ep]})).mark_rule(strokeDash=[4, 3], color="#475569").encode(x="e:Q")
+            color=alt.Color("Data:N", scale=alt.Scale(range=["#F2A72E", "#D13F5A"]), title=None))
+        aturan = alt.Chart(pd.DataFrame({"e": [best_ep]})).mark_rule(strokeDash=[4, 3], color="#2C6FB0").encode(x="e:Q")
         a.altair_chart(gaya(garis + aturan, 230), use_container_width=True, theme=None)
         h2 = hist.melt("epoch", ["val_acc", "val_macro_f1"], var_name="Metrik", value_name="Nilai")
         h2["Metrik"] = h2["Metrik"].map({"val_acc": "Akurasi validasi", "val_macro_f1": "Macro F1 validasi"})
@@ -1430,7 +1146,7 @@ def halaman_performa():
         garis2 = alt.Chart(h2).mark_line(point=True).encode(
             x=alt.X("epoch:Q", title="Epoch", axis=alt.Axis(tickMinStep=1)),
             y=alt.Y("Nilai:Q", title="%", scale=alt.Scale(zero=False)),
-            color=alt.Color("Metrik:N", scale=alt.Scale(range=["#475569", "#7B1C2E"]), title=None))
+            color=alt.Color("Metrik:N", scale=alt.Scale(range=["#2C6FB0", "#D13F5A"]), title=None))
         b.altair_chart(gaya(garis2 + aturan, 230), use_container_width=True, theme=None)
 
 
@@ -1450,12 +1166,12 @@ def halaman_skenario():
     rata_sk = p.mean()
     sk_top = rata_sk.idxmax()
     baris_kartu([
-        ("Augmentasi (S1 → S2)", tanda(d12.mean()), "rata-rata perubahan macro F1 3 model", "sliders", "#7B1C2E",
+        ("Augmentasi (S1 → S2)", tanda(d12.mean()), "rata-rata perubahan macro F1 3 model", "sliders", "#D13F5A",
          50 + d12.mean() * 10, True),
-        ("CLAHE (S2 → S3)", tanda(d23.mean()), "rata-rata perubahan macro F1 3 model", "image", "#C8962E",
+        ("CLAHE (S2 → S3)", tanda(d23.mean()), "rata-rata perubahan macro F1 3 model", "image", "#F2A72E",
          50 + d23.mean() * 10, True),
         ("Skenario terbaik", SKEN_PENDEK[sk_top], f"rata-rata macro F1 3 model {kom(rata_sk[sk_top])}%", "trophy",
-         "#0F766E", rata_sk[sk_top], True),
+         "#168C86", rata_sk[sk_top], True),
     ], kolom=3)
 
     kiri, kanan = st.columns([1.3, 1], gap="medium")
@@ -1596,13 +1312,13 @@ def halaman_umpan():
     rf = pd.read_csv(OUT / "extra" / "relevance_feedback_summary.csv")
     ft = rf[rf["Fitur"] == "Fine-tuned"].reset_index(drop=True)
     kartu = []
-    for kol, label, ik, w in [("P@10", "P@10 (10 hasil teratas benar)", "check", "#7B1C2E"),
-                              ("mAP", "mAP seluruh urutan", "target", "#C8962E"),
+    for kol, label, ik, w in [("P@10", "P@10 (10 hasil teratas benar)", "check", "#D13F5A"),
+                              ("mAP", "mAP seluruh urutan", "target", "#F2A72E"),
                               ("mAP Virus", "mAP kelas virus", "dot", WARNA["Virus"])]:
         a, b = ft.loc[0, f"{kol} mean"], ft.loc[2, f"{kol} mean"]
         kartu.append((label, f"{pct(a)} → {pct(b)}", f"tanpa → 2 putaran umpan balik (+{kom((b - a) * 100)} poin)",
                       ik, w, b * 100, True))
-    kartu.append(("Putaran 1", pct(ft.loc[1, "P@10 mean"]), "P@10 setelah 1 putaran umpan balik", "refresh", "#0F766E",
+    kartu.append(("Putaran 1", pct(ft.loc[1, "P@10 mean"]), "P@10 setelah 1 putaran umpan balik", "refresh", "#168C86",
                   ft.loc[1, "P@10 mean"] * 100, True))
     baris_kartu(kartu)
 
@@ -1617,7 +1333,7 @@ def halaman_umpan():
         ch = alt.Chart(d).mark_line(point=alt.OverlayMarkDef(size=70, filled=True), strokeWidth=2.5).encode(
             x=alt.X("Feedback:N", sort=urut, title=None, axis=alt.Axis(labelAngle=0)),
             y=alt.Y("Nilai:Q", title="%", scale=alt.Scale(domain=[40, 100])),
-            color=alt.Color("Fitur:N", scale=alt.Scale(range=["#7B1C2E", "#A8A29E"]), title=None),
+            color=alt.Color("Fitur:N", scale=alt.Scale(range=["#D13F5A", "#9DB2C9"]), title=None),
             strokeDash=alt.StrokeDash("Metrik:N", title=None),
             tooltip=["Fitur", "Metrik", "Feedback", alt.Tooltip("Nilai:Q", format=".1f")])
         st.altair_chart(gaya(ch, 300), use_container_width=True, theme=None)
@@ -1797,7 +1513,7 @@ Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
             st.markdown("Semua 9 kombinasi model × skenario bisa dipilih di halaman **Cari kasus mirip** dan **Uji banyak "
                         "foto**. Nilai di bawah adalah rata-rata 3 kali pelatihan pada data uji; sel yang disorot adalah "
                         "nilai tertinggi tiap kolom.")
-            st.dataframe(tabel.style.highlight_max(subset=tabel.columns[2:], color="#F6D7DD")
+            st.dataframe(tabel.style.highlight_max(subset=tabel.columns[2:], color="#FFE6A8")
                          .format(lambda v: kom(v), subset=tabel.columns[2:]),
                          use_container_width=True, hide_index=True)
             juga_top = [n for c, n in [("Macro F1 mean", "*macro F1* uji"), ("mAP mean", "mAP")]
@@ -1848,9 +1564,10 @@ def halaman_tentang():
     petunjuk("""Halaman ini berisi **judul penelitian**, **cara kerja sistem** dalam 4 langkah, dan **sumber utama**
 (dataset, referensi, dan model). Tidak ada yang perlu diisi. Untuk langkah memakai aplikasi, buka menu
 **Panduan penggunaan**.""")
-    st.markdown("""<div class="hero"><small>FINAL PROJECT TEMU KEMBALI CITRA · INFORMATIKA UMM</small>
+    st.markdown(f"""<div class="hero"><div class="hero-teks"><p>Final project Temu Kembali Citra, Informatika UMM</p>
 <h1>Temu Kembali Citra X-Ray Dada Berbasis Konten untuk Pendukung Diagnosis Pneumonia Bakteri dan Virus pada Anak
-Menggunakan Fine-Tuning CNN dan Relevance Feedback</h1></div>""", unsafe_allow_html=True)
+Menggunakan Fine-Tuning CNN dan Relevance Feedback</h1></div>
+<img class="hero-gambar" src="{KLINIK_URI}" alt="Maskot paru-paru memeriksa foto X-ray"></div>""", unsafe_allow_html=True)
     c = st.columns(2)
     with card(c[0], "rose"):
         st.markdown("""**Cara kerja**
