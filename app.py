@@ -80,14 +80,14 @@ def run_dir(scenario, arch, tag=""):
 LABEL_ID = {"Normal": "Normal", "Bacteria": "Pneumonia Bakteri", "Virus": "Pneumonia Virus"}
 LABEL_PENDEK = {"Normal": "Normal", "Bacteria": "Bakteri", "Virus": "Virus"}
 WARNA = {"Normal": "#1B8A68", "Bacteria": "#C9560F", "Virus": "#7C3AED"}
-WARNA_MODEL = {"MobileNetV2": "#2C6FB0", "EfficientNet-B0": "#F2A72E", "DenseNet121": "#D13F5A"}
-WARNA_SKEN = {"Skenario 1 (Original)": "#9DB2C9", "Skenario 2 (Augmentasi)": "#D13F5A",
+WARNA_MODEL = {"MobileNetV2": "#3F7D58", "EfficientNet-B0": "#F2A72E", "DenseNet121": "#B3263E"}
+WARNA_SKEN = {"Skenario 1 (Original)": "#B9A394", "Skenario 2 (Augmentasi)": "#B3263E",
               "Skenario 3 (CLAHE + Augmentasi)": "#F2A72E"}
 SKEN_PENDEK = {"Skenario 1 (Original)": "S1 Original", "Skenario 2 (Augmentasi)": "S2 Augmentasi",
                "Skenario 3 (CLAHE + Augmentasi)": "S3 CLAHE + Aug"}
 URUT_MODEL = ["MobileNetV2", "EfficientNet-B0", "DenseNet121"]
 URUT_SKEN = list(SCENARIO_LABELS.values())
-MERAH = "#D13F5A"
+MERAH = "#B3263E"
 FIG = OUT / "figures"
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober",
@@ -142,6 +142,8 @@ MOTIF_URI = svg_uri("motif.svg")       # motif latar halaman
 
 def pasang_css(nama):
     css = (ASSETS / nama).read_text(encoding="utf-8")
+    for warna in ("rose", "gold", "teal", "slate"):          # warna kartu, lihat fungsi card()
+        css = css.replace(f"__KARTU_{warna.upper()}__", _sel(f".t-{warna}"))
     st.markdown("<style>" + css.replace("__MOTIF__", MOTIF_URI).replace("__KARTU__", _sel("")) + "</style>",
                 unsafe_allow_html=True)
 
@@ -347,7 +349,7 @@ def tanggal():
 
 
 def stat_card(label, value, sub, ikon, warna, persen, kecil=False):
-    svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2A4D" stroke-width="2.3" '
+    svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A1420" stroke-width="2.3" '
            f'stroke-linecap="round" stroke-linejoin="round">{IKON[ikon]}</svg>')
     # warna kartu dipasang sebagai color; latar, ikon, dan batangnya diatur di assets/gaya.css
     return (f'<div class="stat" style="color:{warna}"><div class="stat-top"><div class="stat-label">{label}</div>'
@@ -409,9 +411,9 @@ def gaya(ch, tinggi=300):
     return (ch.properties(height=tinggi, background="transparent", padding={"left": 12, "right": 8, "top": 5, "bottom": 5})
             .configure(font="Nunito, Segoe UI, sans-serif")
             .configure_view(strokeWidth=0)
-            .configure_axis(labelColor="#55627F", titleColor="#55627F", gridColor="#DCE8F2", domainColor="#9DB2C9",
+            .configure_axis(labelColor="#74474F", titleColor="#74474F", gridColor="#E9D3C4", domainColor="#B9A394",
                             labelFontSize=13, titleFontSize=13)
-            .configure_legend(labelColor="#1F2A4D", titleColor="#1F2A4D", orient="top", labelFontSize=13, labelLimit=280, columns=2))
+            .configure_legend(labelColor="#3A1420", titleColor="#3A1420", orient="top", labelFontSize=13, labelLimit=280, columns=2))
 
 
 # ---------------------------------------------------------------- model aktif
@@ -470,7 +472,7 @@ Dibangun dengan fine-tuning CNN (MobileNetV2, EfficientNet-B0, DenseNet121) dan 
 </div>""", unsafe_allow_html=True)
 
     def fitur(ikon, judul, isi):
-        svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2A4D" stroke-width="2.3" '
+        svg = (f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A1420" stroke-width="2.3" '
                f'stroke-linecap="round" stroke-linejoin="round">{IKON_PEMBUKA[ikon]}</svg>')
         return f'<div class="pb-fitur"><i>{svg}</i><div><b>{judul}</b><span>{isi}</span></div></div>'
 
@@ -597,11 +599,11 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
         ("Arsip pencarian", num(s.loc["train", "Total"]), f"data latih · {num(s.loc['train', 'Pasien'])} pasien",
          "archive", "#F2A72E", s.loc["train", "Total"] / tot * 100),
         ("Model dilatih", num(n_runs), f"{RING['Model'].nunique()} CNN × {RING['Skenario'].nunique()} skenario × "
-         f"{len(seeds)} seed", "layers", "#2C6FB0", 100),
+         f"{len(seeds)} seed", "layers", "#3F7D58", 100),
         ("Model terbaik", terbaik, f"{SKEN_PENDEK[TERBAIK['Skenario']]} · F1 validasi {pct(TERBAIK['Val Macro F1 mean'])}",
          "trophy", "#8B5CC7", TERBAIK["Val Macro F1 mean"] * 100, True),
         ("Macro F1 uji terbaik", pct(TERBAIK["Macro F1 mean"]),
-         f"mAP {pct(TERBAIK['mAP mean'])} · {num(s.loc['test', 'Total'])} citra uji", "target", "#168C86",
+         f"mAP {pct(TERBAIK['mAP mean'])} · {num(s.loc['test', 'Total'])} citra uji", "target", "#7A8F2A",
          TERBAIK["Macro F1 mean"] * 100),
     ])
 
@@ -611,20 +613,20 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
         bagian = pd.DataFrame({"Bagian": ["Latih (arsip)", "Validasi", "Uji"],
                                "Jumlah": [s.loc[k, "Total"] for k in ("train", "val", "test")],
                                "Pasien": [s.loc[k, "Pasien"] for k in ("train", "val", "test")]})
-        warna_bag = [MERAH, "#F2A72E", "#2C6FB0"]
+        warna_bag = [MERAH, "#F2A72E", "#3F7D58"]
         a, b = st.columns([1, 1.1])
         donat = alt.Chart(bagian).mark_arc(innerRadius=48, outerRadius=80, stroke="#fff", strokeWidth=2).encode(
             theta="Jumlah:Q", color=alt.Color("Bagian:N", scale=alt.Scale(domain=list(bagian["Bagian"]), range=warna_bag),
                                               legend=None),
             tooltip=["Bagian", alt.Tooltip("Jumlah:Q", format=","), alt.Tooltip("Pasien:Q", format=",")])
         tengah = alt.Chart(pd.DataFrame({"t": [num(tot)]})).mark_text(fontSize=22, fontWeight="bold",
-                                                                     color="#1F2A4D").encode(text="t:N")
+                                                                     color="#3A1420").encode(text="t:N")
         a.altair_chart(gaya(alt.layer(donat, tengah), 190), use_container_width=True, theme=None)
         b.markdown("<br>" + "".join(
             f'<div class="bl-row" style="grid-template-columns:1fr auto"><div class="bl-lab">'
             f'<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:{w};margin-right:6px"></span>'
             f'{r.Bagian}</div><div class="bl-val" style="text-align:right">{num(r.Jumlah)} · {kom(r.Jumlah / tot * 100)}%'
-            f'<br><small style="font-weight:400;color:#55627F">{num(r.Pasien)} pasien</small></div></div>'
+            f'<br><small style="font-weight:400;color:#74474F">{num(r.Pasien)} pasien</small></div></div>'
             for r, w in zip(bagian.itertuples(), warna_bag)), unsafe_allow_html=True)
 
     with card(kanan, "gold"):
@@ -637,12 +639,12 @@ dan hasil pencarian dapat diperbaiki dengan umpan balik Rocchio.</p>
     st.write("")
     with card(warna="rose"):
         judul_kartu("Cara kerja sistem")
-        langkah = [("#2C6FB0", "Input X-ray", "Unggah X-ray dada anak atau pilih contoh dari data uji."),
+        langkah = [("#3F7D58", "Input X-ray", "Unggah X-ray dada anak atau pilih contoh dari data uji."),
                    ("#F2A72E", "Pra-proses", "Diubah ke abu-abu 256×256, lalu 224×224 untuk CNN. Skenario 3 diberi CLAHE."),
                    ("#1B8A68", "Ekstraksi ciri", "CNN hasil fine-tuning mengubah gambar menjadi embedding "
                     f"({num(min(a['embed'] for a in ars.values()))}–{num(max(a['embed'] for a in ars.values()))} angka)."),
                    ("#8B5CC7", "Cari termirip", f"Embedding dibandingkan dengan {num(len(g_lab))} X-ray arsip memakai cosine similarity."),
-                   ("#168C86", "Umpan balik", "Pengguna menandai hasil yang cocok; kueri diperbaiki dengan algoritma Rocchio.")]
+                   ("#7A8F2A", "Umpan balik", "Pengguna menandai hasil yang cocok; kueri diperbaiki dengan algoritma Rocchio.")]
         st.markdown('<div class="steps">' + "".join(
             f'<div class="step"><b>{i}</b><strong>{j}</strong><p>{p}</p></div>'
             for i, (w, j, p) in enumerate(langkah, 1)) + "</div>", unsafe_allow_html=True)
@@ -1057,8 +1059,8 @@ def halaman_performa():
             x=alt.X("Nilai:Q", scale=alt.Scale(domain=[0, 100]), title=f"{metrik} (%)"),
             color=alt.Color("Skenario:N", scale=alt.Scale(domain=URUT_SKEN, range=list(WARNA_SKEN.values())), title=None),
             tooltip=["Model", "Skenario", alt.Tooltip("Nilai:Q", format=".1f"), alt.Tooltip("Std:Q", format=".1f", title="± std")])
-        galat = dasar.mark_rule(color="#1F2A4D", strokeWidth=1.2).encode(x="Bawah:Q", x2="Atas:Q")
-        label = dasar.mark_text(align="left", dx=4, fontSize=10, color="#1F2A4D").encode(
+        galat = dasar.mark_rule(color="#3A1420", strokeWidth=1.2).encode(x="Bawah:Q", x2="Atas:Q")
+        label = dasar.mark_text(align="left", dx=4, fontSize=10, color="#3A1420").encode(
             x="Atas:Q", text=alt.Text("Nilai:Q", format=".1f"))
         st.altair_chart(gaya(batang + galat + label, 330), use_container_width=True, theme=None)
 
@@ -1098,11 +1100,11 @@ def halaman_performa():
         dasar = alt.Chart(long).encode(x=alt.X("Prediksi:N", sort=urut, axis=alt.Axis(orient="top", labelAngle=0)),
                                        y=alt.Y("Aktual:N", sort=urut))
         kotak = dasar.mark_rect(stroke="#fff", strokeWidth=2).encode(
-            color=alt.Color("Jumlah:Q", scale=alt.Scale(range=["#FFE3E8", "#D13F5A"]), legend=None),
+            color=alt.Color("Jumlah:Q", scale=alt.Scale(range=["#FFD9DC", "#B3263E"]), legend=None),
             tooltip=["Aktual", "Prediksi", "Jumlah"])
         teks = dasar.mark_text(fontSize=18, fontWeight="bold").encode(
             text="Jumlah:Q", color=alt.condition(alt.datum.Jumlah > float(cm.values.max() * 0.45), alt.value("#FFFFFF"),
-                                                 alt.value("#1F2A4D")))
+                                                 alt.value("#3A1420")))
         st.altair_chart(gaya(kotak + teks, 270), use_container_width=True, theme=None)
         benar = int(np.trace(cm.values))
         st.caption(f"Diagonal = prediksi benar ({benar} dari {n} citra).")
@@ -1118,7 +1120,7 @@ def halaman_performa():
             xOffset=alt.XOffset("Metrik:N", sort=["Presisi", "Recall", "F1"]),
             y=alt.Y("Nilai:Q", scale=alt.Scale(domain=[0, 100]), title="%"),
             color=alt.Color("Metrik:N", scale=alt.Scale(domain=["Presisi", "Recall", "F1"],
-                                                        range=["#F2A72E", "#2C6FB0", "#D13F5A"]), title=None),
+                                                        range=["#F2A72E", "#3F7D58", "#B3263E"]), title=None),
             tooltip=["Kelas", "Metrik", alt.Tooltip("Nilai:Q", format=".1f")])
         st.altair_chart(gaya(ch, 200), use_container_width=True, theme=None)
         tukar = int(cm.loc["Bacteria", "Virus"] + cm.loc["Virus", "Bacteria"])
@@ -1137,8 +1139,8 @@ def halaman_performa():
         h1["Data"] = h1["Data"].map({"train_loss": "Latih", "val_loss": "Validasi"})
         garis = alt.Chart(h1).mark_line(point=True).encode(
             x=alt.X("epoch:Q", title="Epoch", axis=alt.Axis(tickMinStep=1)), y=alt.Y("Loss:Q"),
-            color=alt.Color("Data:N", scale=alt.Scale(range=["#F2A72E", "#D13F5A"]), title=None))
-        aturan = alt.Chart(pd.DataFrame({"e": [best_ep]})).mark_rule(strokeDash=[4, 3], color="#2C6FB0").encode(x="e:Q")
+            color=alt.Color("Data:N", scale=alt.Scale(range=["#F2A72E", "#B3263E"]), title=None))
+        aturan = alt.Chart(pd.DataFrame({"e": [best_ep]})).mark_rule(strokeDash=[4, 3], color="#3F7D58").encode(x="e:Q")
         a.altair_chart(gaya(garis + aturan, 230), use_container_width=True, theme=None)
         h2 = hist.melt("epoch", ["val_acc", "val_macro_f1"], var_name="Metrik", value_name="Nilai")
         h2["Metrik"] = h2["Metrik"].map({"val_acc": "Akurasi validasi", "val_macro_f1": "Macro F1 validasi"})
@@ -1146,7 +1148,7 @@ def halaman_performa():
         garis2 = alt.Chart(h2).mark_line(point=True).encode(
             x=alt.X("epoch:Q", title="Epoch", axis=alt.Axis(tickMinStep=1)),
             y=alt.Y("Nilai:Q", title="%", scale=alt.Scale(zero=False)),
-            color=alt.Color("Metrik:N", scale=alt.Scale(range=["#2C6FB0", "#D13F5A"]), title=None))
+            color=alt.Color("Metrik:N", scale=alt.Scale(range=["#3F7D58", "#B3263E"]), title=None))
         b.altair_chart(gaya(garis2 + aturan, 230), use_container_width=True, theme=None)
 
 
@@ -1166,12 +1168,12 @@ def halaman_skenario():
     rata_sk = p.mean()
     sk_top = rata_sk.idxmax()
     baris_kartu([
-        ("Augmentasi (S1 → S2)", tanda(d12.mean()), "rata-rata perubahan macro F1 3 model", "sliders", "#D13F5A",
+        ("Augmentasi (S1 → S2)", tanda(d12.mean()), "rata-rata perubahan macro F1 3 model", "sliders", "#B3263E",
          50 + d12.mean() * 10, True),
         ("CLAHE (S2 → S3)", tanda(d23.mean()), "rata-rata perubahan macro F1 3 model", "image", "#F2A72E",
          50 + d23.mean() * 10, True),
         ("Skenario terbaik", SKEN_PENDEK[sk_top], f"rata-rata macro F1 3 model {kom(rata_sk[sk_top])}%", "trophy",
-         "#168C86", rata_sk[sk_top], True),
+         "#7A8F2A", rata_sk[sk_top], True),
     ], kolom=3)
 
     kiri, kanan = st.columns([1.3, 1], gap="medium")
@@ -1312,13 +1314,13 @@ def halaman_umpan():
     rf = pd.read_csv(OUT / "extra" / "relevance_feedback_summary.csv")
     ft = rf[rf["Fitur"] == "Fine-tuned"].reset_index(drop=True)
     kartu = []
-    for kol, label, ik, w in [("P@10", "P@10 (10 hasil teratas benar)", "check", "#D13F5A"),
+    for kol, label, ik, w in [("P@10", "P@10 (10 hasil teratas benar)", "check", "#B3263E"),
                               ("mAP", "mAP seluruh urutan", "target", "#F2A72E"),
                               ("mAP Virus", "mAP kelas virus", "dot", WARNA["Virus"])]:
         a, b = ft.loc[0, f"{kol} mean"], ft.loc[2, f"{kol} mean"]
         kartu.append((label, f"{pct(a)} → {pct(b)}", f"tanpa → 2 putaran umpan balik (+{kom((b - a) * 100)} poin)",
                       ik, w, b * 100, True))
-    kartu.append(("Putaran 1", pct(ft.loc[1, "P@10 mean"]), "P@10 setelah 1 putaran umpan balik", "refresh", "#168C86",
+    kartu.append(("Putaran 1", pct(ft.loc[1, "P@10 mean"]), "P@10 setelah 1 putaran umpan balik", "refresh", "#7A8F2A",
                   ft.loc[1, "P@10 mean"] * 100, True))
     baris_kartu(kartu)
 
@@ -1333,7 +1335,7 @@ def halaman_umpan():
         ch = alt.Chart(d).mark_line(point=alt.OverlayMarkDef(size=70, filled=True), strokeWidth=2.5).encode(
             x=alt.X("Feedback:N", sort=urut, title=None, axis=alt.Axis(labelAngle=0)),
             y=alt.Y("Nilai:Q", title="%", scale=alt.Scale(domain=[40, 100])),
-            color=alt.Color("Fitur:N", scale=alt.Scale(range=["#D13F5A", "#9DB2C9"]), title=None),
+            color=alt.Color("Fitur:N", scale=alt.Scale(range=["#B3263E", "#B9A394"]), title=None),
             strokeDash=alt.StrokeDash("Metrik:N", title=None),
             tooltip=["Fitur", "Metrik", "Feedback", alt.Tooltip("Nilai:Q", format=".1f")])
         st.altair_chart(gaya(ch, 300), use_container_width=True, theme=None)
@@ -1513,7 +1515,7 @@ Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
             st.markdown("Semua 9 kombinasi model × skenario bisa dipilih di halaman **Cari kasus mirip** dan **Uji banyak "
                         "foto**. Nilai di bawah adalah rata-rata 3 kali pelatihan pada data uji; sel yang disorot adalah "
                         "nilai tertinggi tiap kolom.")
-            st.dataframe(tabel.style.highlight_max(subset=tabel.columns[2:], color="#FFE6A8")
+            st.dataframe(tabel.style.highlight_max(subset=tabel.columns[2:], color="#FFD98A")
                          .format(lambda v: kom(v), subset=tabel.columns[2:]),
                          use_container_width=True, hide_index=True)
             juga_top = [n for c, n in [("Macro F1 mean", "*macro F1* uji"), ("mAP mean", "mAP")]
