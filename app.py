@@ -749,11 +749,14 @@ awal), β = 0,75 (foto yang dicentang), γ = 0,25 (foto yang tidak dicentang); s
                     query_img, query_id = Image.open(up), f"up_{up.file_id}"
             else:
                 ex = contoh_uji()
-                pilihan = st.selectbox("Contoh dari data uji (tidak ada di arsip)", ex.index,
+                # awalnya kosong (index=None): hasil baru muncul setelah pengguna memilih salah satu foto
+                pilihan = st.selectbox("Contoh dari data uji (tidak ada di arsip)", ex.index, index=None,
+                                       placeholder="Pilih salah satu foto…",
                                        format_func=lambda i: f"{LABEL_ID[ex.loc[i, 'label']]} · {ex.loc[i, 'nama']}")
-                row = ex.loc[pilihan]
-                query_img = Image.open(path_contoh(row["cache_name"]))
-                query_id, label_asli = f"ex_{row['cache_name']}", row["label"]
+                if pilihan is not None:
+                    row = ex.loc[pilihan]
+                    query_img = Image.open(path_contoh(row["cache_name"]))
+                    query_id, label_asli = f"ex_{row['cache_name']}", row["label"]
         with card(warna="rose"):
             judul_kartu("Model")
             pilih_model_ui()
