@@ -207,6 +207,16 @@ h3.judul [data-testid="stHeaderActionElements"] {display:none;}
 .badge {display:inline-block; padding:1px 10px; border-radius:999px; border:2px solid var(--tinta); color:#FFFFFF; font-size:.8rem; font-weight:800;}
 .small {color:var(--abu); font-size:.85rem;}
 
+/* hasil perkiraan (kotak 2): tulisan lebih besar */
+.hasil-asli {font-size:1.12rem; font-weight:600; color:var(--tinta);}
+.hasil-asli .badge {font-size:.95rem; padding:2px 12px;}
+.hasil-utama {font-size:1.35rem; font-weight:700; color:var(--tinta); margin-bottom:.4rem;}
+.hasil-utama .badge {font-size:1.1rem; padding:2px 14px;}
+.hasil-utama b {font-family:"Baloo 2", cursive; font-size:1.6rem;}
+[data-testid="stColumn"]:has(.hasil-utama) [data-testid="stProgress"] p {font-size:1.12rem; font-weight:700; color:var(--tinta);}
+[data-testid="stColumn"]:has(.hasil-utama) [data-testid="stProgress"] [role="progressbar"] > div {height:20px;}
+[data-testid="stColumn"]:has(.hasil-utama) [data-testid="stProgress"] {margin-bottom:.35rem;}
+
 /* ---------- isian ---------- */
 /* pilihan (radio) tampil sebagai tombol pil */
 [data-testid="stRadio"] [role="radiogroup"] {gap:.5rem;}

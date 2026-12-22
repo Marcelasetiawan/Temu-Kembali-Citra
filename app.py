@@ -795,10 +795,11 @@ awal), β = 0,75 (foto yang dicentang), γ = 0,25 (foto yang tidak dicentang); s
             a.image(query, caption="X-ray yang dicari", use_container_width=True)
             with b:
                 if label_asli:
-                    st.markdown(f"Diagnosis asli: {badge(label_asli)}", unsafe_allow_html=True)
+                    st.markdown(f'<div class="hasil-asli">Diagnosis asli: {badge(label_asli)}</div>',
+                                unsafe_allow_html=True)
                 utama = int(np.argmax(prob))
-                st.markdown(f"Perkiraan sistem: {badge(CLASSES[utama])} &nbsp; **{pct(prob[utama])}**",
-                            unsafe_allow_html=True)
+                st.markdown(f'<div class="hasil-utama">Perkiraan sistem: {badge(CLASSES[utama])} &nbsp; '
+                            f'<b>{pct(prob[utama])}</b></div>', unsafe_allow_html=True)
                 for c in np.argsort(-prob):
                     st.progress(float(prob[c]), text=f"{LABEL_ID[CLASSES[c]]}: {pct(prob[c])}")
             # ringkasan kasus termirip: mengisi kotak agar setinggi kolom kiri
