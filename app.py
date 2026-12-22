@@ -144,6 +144,7 @@ def pasang_css(nama):
     css = (ASSETS / nama).read_text(encoding="utf-8")
     for warna in ("rose", "gold", "teal", "slate"):          # warna kartu, lihat fungsi card()
         css = css.replace(f"__KARTU_{warna.upper()}__", _sel(f".t-{warna}"))
+    css = css.replace("__KARTU_PENUH__", _sel(".penuh"))
     st.markdown("<style>" + css.replace("__MOTIF__", MOTIF_URI).replace("__KARTU__", _sel("")) + "</style>",
                 unsafe_allow_html=True)
 
@@ -321,10 +322,11 @@ def preprocess(pil_img, cache_sub):
 
 
 # ---------------------------------------------------------------- komponen tampilan
-def card(parent=None, warna="white"):
-    """Kartu berbingkai: container biasa yang diberi penanda untuk CSS (warna: rose, slate, gold, teal, white)."""
+def card(parent=None, warna="white", penuh=False):
+    """Kartu berbingkai: container biasa yang diberi penanda untuk CSS (warna: rose, slate, gold, teal, white).
+    penuh=True: kartu memanjang setinggi kolom di sebelahnya."""
     c = (parent or st).container()
-    c.markdown(f'<span class="card-marker t-{warna}"></span>', unsafe_allow_html=True)
+    c.markdown(f'<span class="card-marker t-{warna}{" penuh" if penuh else ""}"></span>', unsafe_allow_html=True)
     return c
 
 
@@ -787,7 +789,7 @@ awal), β = 0,75 (foto yang dicentang), γ = 0,25 (foto yang tidak dicentang); s
     rnd = st.session_state["round"]
 
     with kanan:
-        with card(warna="teal"):
+        with card(warna="teal", penuh=True):
             judul_kartu("2 · Perkiraan sistem")
             a, b = st.columns([1, 2], gap="medium")
             a.image(query, caption="X-ray yang dicari", use_container_width=True)
@@ -799,9 +801,16 @@ awal), β = 0,75 (foto yang dicentang), γ = 0,25 (foto yang tidak dicentang); s
                             unsafe_allow_html=True)
                 for c in np.argsort(-prob):
                     st.progress(float(prob[c]), text=f"{LABEL_ID[CLASSES[c]]}: {pct(prob[c])}")
-                votes = np.bincount(g_lab[top], minlength=len(CLASSES))
-                st.caption(f"Dari {k} kasus termirip, {votes.max()} berdiagnosis "
-                           f"{LABEL_ID[CLASSES[votes.argmax()]]}.")
+            # ringkasan kasus termirip: mengisi kotak agar setinggi kolom kiri
+            votes = np.bincount(g_lab[top], minlength=len(CLASSES))
+            st.markdown(f'<div class="card-sub" style="margin:.9rem 0 0">Diagnosis {k} kasus termirip dari arsip</div>',
+                        unsafe_allow_html=True)
+            minis([(LABEL_ID[c], f"{votes[i]} / {k}", "kasus") for i, c in enumerate(CLASSES)]
+                  + [("Kemiripan tertinggi", f"{sims[top[0]]:.3f}".replace(".", ","), "1 = identik")])
+            sama = int(votes[int(np.argmax(prob))])
+            st.caption(f"{sama} dari {k} kasus termirip berdiagnosis sama dengan perkiraan sistem "
+                       f"({LABEL_ID[CLASSES[int(np.argmax(prob))]]}). Lihat fotonya di kotak 3 di bawah, lalu centang "
+                       "yang cocok.")
 
     with card():
         judul = f"3 · {k} kasus paling mirip dari arsip"

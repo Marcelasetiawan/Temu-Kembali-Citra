@@ -114,6 +114,11 @@ __KARTU_ROSE__ {background:#FFDFE0;}
 __KARTU_GOLD__ {background:#FFE9B5;}
 __KARTU_TEAL__ {background:#E3EFD0;}
 __KARTU_SLATE__ {background:#FFE0C9;}
+/* kartu "penuh": kolomnya dan kartunya memanjang setinggi kolom di sebelahnya */
+[data-testid="stColumn"]:has(.card-marker.penuh) > [data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stColumn"]:has(.card-marker.penuh) > [data-testid="stVerticalBlockBorderWrapper"] > div,
+[data-testid="stColumn"]:has(.card-marker.penuh) > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {height:100%;}
+__KARTU_PENUH__ {height:100%; box-sizing:border-box;}
 [data-testid="stElementContainer"]:has(.card-marker), [data-testid="stElementContainer"]:has(.petunjuk-marker) {display:none;}
 [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .card-marker) {flex-wrap:wrap; row-gap:1.2rem;}
 [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has(.card-marker) {min-width:min(100%, 300px);}
