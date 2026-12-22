@@ -414,8 +414,8 @@ def gaya(ch, tinggi=300):
             .configure(font="Nunito, Segoe UI, sans-serif")
             .configure_view(strokeWidth=0)
             .configure_axis(labelColor="#74474F", titleColor="#74474F", gridColor="#E9D3C4", domainColor="#B9A394",
-                            labelFontSize=13, titleFontSize=13)
-            .configure_legend(labelColor="#3A1420", titleColor="#3A1420", orient="top", labelFontSize=13, labelLimit=280, columns=2))
+                            labelFontSize=14, titleFontSize=15)
+            .configure_legend(labelColor="#3A1420", titleColor="#3A1420", orient="top", labelFontSize=14, labelLimit=280, columns=2))
 
 
 # ---------------------------------------------------------------- model aktif
@@ -1089,7 +1089,7 @@ def halaman_performa():
             color=alt.Color("Skenario:N", scale=alt.Scale(domain=URUT_SKEN, range=list(WARNA_SKEN.values())), title=None),
             tooltip=["Model", "Skenario", alt.Tooltip("Nilai:Q", format=".1f"), alt.Tooltip("Std:Q", format=".1f", title="± std")])
         galat = dasar.mark_rule(color="#3A1420", strokeWidth=1.2).encode(x="Bawah:Q", x2="Atas:Q")
-        label = dasar.mark_text(align="left", dx=4, fontSize=10, color="#3A1420").encode(
+        label = dasar.mark_text(align="left", dx=4, fontSize=12, color="#3A1420").encode(
             x="Atas:Q", text=alt.Text("Nilai:Q", format=".1f"))
         st.altair_chart(gaya(batang + galat + label, 330), use_container_width=True, theme=None)
 
