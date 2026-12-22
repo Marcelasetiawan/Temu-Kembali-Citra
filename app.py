@@ -843,13 +843,24 @@ def thumb(img):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+KATA_LABEL = {"Normal": ("normal",), "Bacteria": ("bakteri", "bacteria"), "Virus": ("virus",)}
+
+
+def label_dari_nama(nama):
+    """Diagnosis asli dari nama file (mis. 'bakteri_3.jpg' -> Bacteria). None bila tidak ada atau lebih dari satu kelas."""
+    n = nama.lower()
+    cocok = [c for c, kata in KATA_LABEL.items() if any(k in n for k in kata)]
+    return cocok[0] if len(cocok) == 1 else None
+
+
 def halaman_batch():
     topbar("Uji banyak foto", "Periksa beberapa X-ray sekaligus dan unduh hasilnya sebagai tabel")
     petunjuk(f"""1. Pilih sumber foto: **12 contoh data uji** (diagnosis asli diketahui, jadi ketepatan bisa dihitung) atau
    **Unggah beberapa file** (maksimal {MAKS_BATCH} X-ray JPG/JPEG/PNG sekaligus; tahan Ctrl untuk memilih banyak file).
 2. Pilih model bila perlu (bawaan: model terbaik), lalu klik **Proses**.
 3. Tabel hasil berisi untuk setiap foto: **perkiraan sistem** beserta keyakinannya, **diagnosis mayoritas dari 10 kasus
-   termirip**, dan **kemiripan tertinggi**. Untuk contoh data uji ada juga kolom **diagnosis asli** dan **sesuai?**.
+   termirip**, dan **kemiripan tertinggi**. Kolom **diagnosis asli** dan **sesuai?** muncul untuk contoh data uji,
+   atau untuk file unggahan yang namanya mengandung *normal*, *bakteri*/*bacteria*, atau *virus*.
 4. Klik **Unduh hasil (CSV)** untuk menyimpan tabel. Untuk melihat foto termirip satu per satu, gunakan menu
    **Cari kasus mirip**.""")
     kiri, kanan = st.columns([1, 2.2], gap="medium")
@@ -863,7 +874,9 @@ def halaman_batch():
                                        accept_multiple_files=True)
                 if len(ups) > MAKS_BATCH:
                     st.warning(f"Hanya {MAKS_BATCH} file pertama yang diproses.")
-                daftar = [(u.name, Image.open(u), None) for u in ups[:MAKS_BATCH]]
+                daftar = [(u.name, Image.open(u), label_dari_nama(u.name)) for u in ups[:MAKS_BATCH]]
+                st.caption("Diagnosis asli dibaca dari nama file bila mengandung kata *normal*, *bakteri*/*bacteria*, "
+                           "atau *virus* (misalnya `normal_1.jpg`).")
             else:
                 ex = contoh_uji()
                 daftar = [(r.nama, Image.open(path_contoh(r.cache_name)), r.label) for r in ex.itertuples()]
@@ -901,14 +914,17 @@ def halaman_batch():
                 st.caption("Pilih sumber foto dan model di sebelah kiri, lalu klik **Proses**.")
             return
         df = simpan[1]
+        if (df["Diagnosis asli"] == "–").all():     # tidak ada diagnosis asli sama sekali: kolomnya disembunyikan
+            df = df.drop(columns=["Diagnosis asli", "Sesuai?"])
         with card(warna="teal"):
             judul_kartu("3 · Hasil", f"{MODEL_LABELS[arch]} · {SCENARIO_LABELS[scenario]}")
             jml = df["Perkiraan sistem"].value_counts()
             item = [("Jumlah foto", str(len(df)), None)]
             item += [(LABEL_ID[c], str(int(jml.get(LABEL_ID[c], 0))), "perkiraan") for c in CLASSES]
-            if (df["Sesuai?"] != "–").any():
+            if "Sesuai?" in df:
+                dinilai = int((df["Sesuai?"] != "–").sum())     # hanya foto yang diagnosis aslinya diketahui
                 benar = int((df["Sesuai?"] == "✓").sum())
-                item.append(("Tebakan sesuai", f"{benar} / {len(df)}", pct(benar / len(df))))
+                item.append(("Tebakan sesuai", f"{benar} / {dinilai}", pct(benar / dinilai)))
             minis(item)
             st.dataframe(df, use_container_width=True, hide_index=True, column_config={
                 "Foto": st.column_config.ImageColumn("Foto", width="small"),
