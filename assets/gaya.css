@@ -50,6 +50,13 @@ section[data-testid="stSidebar"] .stButton button:hover {background:#A83A50; bor
 section[data-testid="stSidebar"] .stButton button[kind="primary"] {background:var(--kuning); border:2.5px solid var(--tinta);
   box-shadow:3px 3px 0 var(--tinta);}
 section[data-testid="stSidebar"] .stButton button[kind="primary"] * {color:var(--tinta) !important;}
+/* tombol kembali ke pembuka: kecil, merah muda, paling bawah */
+section[data-testid="stSidebar"] .st-key-menu_pembuka {margin-top:.9rem;}
+section[data-testid="stSidebar"] .st-key-menu_pembuka button {background:var(--merah-muda); border:2px solid var(--tinta);
+  box-shadow:2px 2px 0 var(--tinta); min-height:2rem; padding:.2rem .8rem; border-radius:999px;}
+section[data-testid="stSidebar"] .st-key-menu_pembuka button:hover {background:#FFFFFF; border-color:var(--tinta);}
+section[data-testid="stSidebar"] .st-key-menu_pembuka button * {color:var(--tinta) !important;}
+section[data-testid="stSidebar"] .st-key-menu_pembuka button p {font-size:.85rem;}
 /* logo + nama aplikasi sebaris dengan tombol panah; tidak boleh menangkap klik agar tombol tetap bisa ditekan */
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:0; margin-top:-68px;}
 .brand {display:flex; gap:12px; align-items:center; margin-bottom:.4rem; padding:0 3rem 1rem 0; min-height:62px;

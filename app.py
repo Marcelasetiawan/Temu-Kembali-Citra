@@ -553,12 +553,12 @@ with st.sidebar:
                           type="primary" if st.session_state.page == key else "secondary",
                           on_click=ke_halaman, args=(key,))
     st.divider()
-    st.button("Kembali ke halaman pembuka", key="menu_pembuka", icon=":material/arrow_back:", use_container_width=True,
-              on_click=ke_pembuka)
     st.markdown(f"""<div class="side-card"><small>Model aktif</small><br><b>{MODEL_LABELS[arch]}</b><br>
 {SCENARIO_LABELS[scenario]}<br><small>Arsip: {num(len(g_lab))} X-ray berlabel</small></div>
 <p style="font-size:.76rem;opacity:.8;margin:.8rem 0 0 0">Alat bantu pembanding kasus, bukan pengganti diagnosis dokter.</p>""",
                 unsafe_allow_html=True)
+    # tombol kembali: paling bawah, kecil, warna berbeda dari menu
+    st.button("Kembali ke pembuka", key="menu_pembuka", icon=":material/arrow_back:", on_click=ke_pembuka)
 
 
 # ================================================================ halaman: dashboard
