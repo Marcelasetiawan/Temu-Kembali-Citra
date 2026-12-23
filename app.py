@@ -261,17 +261,6 @@ def info_seed():
     return sorted(runs["seed"].unique().tolist(), key=lambda s: (s != 42, s)), len(runs)
 
 
-@st.cache_data
-def rentang_f1_kelas():
-    """Rentang F1 per kelas dari run yang dipakai aplikasi (min, max) dalam persen."""
-    per = []
-    for (scen, arch_), cfg in pilihan_model().items():
-        p = pd.read_csv(run_dir(scen, arch_, cfg["tag"]) / "per_class.csv").set_index("class")["f1"]
-        per.append(p)
-    df = pd.DataFrame(per) * 100
-    return {c: (df[c].min(), df[c].max()) for c in CLASSES}
-
-
 @st.cache_resource(max_entries=3)   # paling banyak 3 model di memori agar server gratis tidak kehabisan RAM
 def load_system(scenario, arch, tag):
     d = run_dir(scenario, arch, tag)
@@ -533,8 +522,6 @@ MENU = [
                ("skenario", "Perbandingan skenario", ":material/compare:"),
                ("umpan", "Umpan balik", ":material/autorenew:")]),
     ("Data", [("dataset", "Dataset & proses", ":material/dataset:")]),
-    ("Bantuan", [("panduan", "Panduan penggunaan", ":material/menu_book:"),
-                 ("tentang", "Tentang sistem", ":material/info:")]),
 ]
 HALAMAN_ADA = {k for _, isi in MENU for k, _, _ in isi}
 st.session_state.setdefault("page", "dashboard")
@@ -1459,162 +1446,5 @@ def halaman_dataset():
                         figur(path)
 
 
-# ================================================================ halaman: panduan
-def halaman_panduan():
-    topbar("Panduan penggunaan", "Langkah memakai sistem, arti angka, dan pertanyaan umum")
-    arsip = num(len(g_lab))
-    ars = info_arsitektur()
-    seeds, _ = info_seed()
-    f1k = rentang_f1_kelas()
-    embed_teks = ", ".join(f"{num(ars[m]['embed'])} angka untuk {m}" for m in URUT_MODEL)
-    rentang = lambda c, d=0: f"{kom(f1k[c][0], d)}–{kom(f1k[c][1], d)}%"
-    with card():
-        t1, t2, t3, t4, t5 = st.tabs(["Mulai cepat", "Langkah per menu", "Arti angka & istilah",
-                                      "Memilih model", "Pertanyaan umum & batasan"])
-
-        with t1:
-            st.markdown("""#### Mencari kasus mirip dalam 4 langkah
-1. Buka menu **Cari kasus mirip** di sebelah kiri.
-2. Di kotak **1 · X-ray**, pilih **Pilih contoh foto** lalu pilih satu foto, atau pilih **Unggah file sendiri**
-   lalu unggah X-ray dada anak (JPG/JPEG/PNG).
-3. Lihat **2 · Perkiraan sistem** (tebakan diagnosis) dan **3 · Kasus paling mirip dari arsip** (foto lama yang mirip
-   beserta diagnosisnya).
-4. Centang **Cocok ✓** pada foto yang sesuai, lalu klik **Cari ulang dengan umpan balik**. Ulangi bila perlu.
-
-Untuk memeriksa banyak X-ray sekaligus, gunakan menu **Uji banyak foto**.""")
-            st.button("Buka Cari kasus mirip", icon=":material/arrow_forward:", type="primary", on_click=ke_halaman, args=("cari",))
-            st.info("Sistem ini adalah alat bantu pembanding kasus untuk tenaga kesehatan, bukan pengganti diagnosis "
-                    "dokter.", icon=":material/info:")
-
-        with t2:
-            st.markdown(f"""#### Utama
-- **Dashboard**: ringkasan dataset, peringkat 9 model, cara kerja sistem, dan kinerja model terbaik.
-
-#### Pengujian
-**Cari kasus mirip** (satu X-ray):
-
-| Bagian | Yang dilakukan |
-|---|---|
-| **1 · X-ray** | *Pilih contoh foto*: 12 foto data uji (4 per kelas), diagnosis asli ikut ditampilkan. *Unggah file sendiri*: X-ray dada anak tampak depan, JPG/JPEG/PNG. |
-| **Model** | Pilih model CNN dan skenario. Bawaan {NAMA_TERBAIK} ⭐ (terbaik). Mengganti model memulai pencarian baru. |
-| **Pengaturan** | Jumlah foto yang ditampilkan (5, 10, 15, atau 20) dan bobot umpan balik α, β, γ. Biarkan nilai bawaan bila ragu. |
-| **2 · Perkiraan sistem** | Persentase keyakinan model untuk tiap kelas; kelas tertinggi adalah tebakan. Kalimat di bawahnya: berapa kasus termirip yang diagnosisnya sama. |
-| **3 · Kasus paling mirip** | Foto dari arsip, urut dari paling mirip. Tiap foto berisi peringkat, diagnosis, dan nilai kemiripan. |
-| **Cocok ✓** | Centang foto yang menurut Anda sesuai. Yang tidak dicentang dianggap tidak cocok. |
-| **Cari ulang dengan umpan balik** | Memperbaiki pencarian berdasarkan centang (algoritma Rocchio). Judul kotak 3 menampilkan jumlah putaran. |
-| **Kembali ke pencarian awal** | Menghapus semua umpan balik dan kembali ke hasil pertama. |
-
-**Uji banyak foto**: pilih 12 contoh data uji atau unggah hingga 30 X-ray, klik **Proses**, lalu unduh tabel hasilnya (CSV).
-
-#### Model
-- **Model yang dipakai**: penjelasan 3 CNN, 3 skenario, konfigurasi pelatihan, dan hasil tiap model.
-- **Performa model**: grafik dan tabel peringkat 9 model, lalu confusion matrix, kinerja per kelas, dan kurva
-  pelatihan untuk model yang dipilih.
-- **Perbandingan skenario**: efek augmentasi dan CLAHE, serta eksperimen tambahan.
-- **Umpan balik**: hasil relevance feedback Rocchio dan cara kerjanya.
-
-#### Data
-- **Dataset & proses**: jumlah data, pembagian, tahap pengolahan, dan galeri gambar.
-
-#### Bantuan
-- **Panduan penggunaan** (halaman ini) dan **Tentang sistem** (judul penelitian dan sumber).""")
-
-        with t3:
-            st.markdown(f"""| Istilah | Arti |
-|---|---|
-| **Arsip** | {arsip} X-ray data latih yang sudah diketahui diagnosisnya. Hasil pencarian selalu diambil dari sini. |
-| **Kemiripan** | *Cosine similarity* antara ciri foto yang dicari dan ciri foto arsip. Makin mendekati 1, makin mirip. |
-| **Ciri / embedding** | Deretan angka hasil model CNN yang mewakili isi gambar ({embed_teks}). |
-| **Perkiraan sistem** | Persentase keyakinan model untuk tiap kelas. Jumlah ketiganya 100%. |
-| **Akurasi** | Persentase X-ray uji yang kelasnya ditebak benar. |
-| **Macro F1** | Rata-rata F1 ketiga kelas. F1 menggabungkan ketepatan (presisi) dan kelengkapan (recall) tebakan. Dipakai karena jumlah data tiap kelas tidak seimbang. |
-| **Macro AUC** | Kemampuan model memisahkan tiap kelas dari kelas lain pada semua ambang; 100% = sempurna. |
-| **P@10** | Dari 10 hasil teratas, berapa persen yang diagnosisnya sama dengan foto yang dicari. |
-| **mAP** | Ukuran seberapa tinggi foto berdiagnosis sama muncul di seluruh urutan hasil, bukan hanya 10 teratas. |
-| **Skenario 1, 2, 3** | Cara melatih model: 1 = foto asli; 2 = ditambah augmentasi (foto latih diputar ±10°, digeser, diperbesar/diperkecil, serta diubah terang dan kontrasnya secara acak; tanpa dibalik kiri-kanan karena letak jantung tidak simetris); 3 = CLAHE (penajaman kontras) + augmentasi. |
-| **Seed** | Angka acak awal pelatihan. Tiap model dilatih {len(seeds)} kali (seed {', '.join(map(str, seeds))}); nilai yang ditampilkan adalah rata-ratanya. |
-| **Umpan balik (Rocchio)** | Pencarian digeser mendekati foto yang dicentang dan menjauhi yang tidak dicentang: q' = α·q + β·rata-rata(cocok) − γ·rata-rata(tidak cocok). |
-| **α, β, γ** | Bobot rumus di atas. Bawaan α = 1, β = 0,75, γ = 0,25. |""")
-
-        with t4:
-            tabel = RING[["Skenario", "Model", "Akurasi mean", "Macro F1 mean", "P@10 mean", "mAP mean"]].copy()
-            for c in tabel.columns[2:]:
-                tabel[c] = tabel[c] * 100
-            tabel.columns = ["Skenario", "Model", "Akurasi (%)", "Macro F1 (%)", "P@10 (%)", "mAP (%)"]
-            st.markdown("Semua 9 kombinasi model × skenario bisa dipilih di halaman **Cari kasus mirip** dan **Uji banyak "
-                        "foto**. Nilai di bawah adalah rata-rata 3 kali pelatihan pada data uji; sel yang disorot adalah "
-                        "nilai tertinggi tiap kolom.")
-            st.dataframe(tabel.style.highlight_max(subset=tabel.columns[2:], color="#FFD98A")
-                         .format(lambda v: kom(v), subset=tabel.columns[2:]),
-                         use_container_width=True, hide_index=True)
-            juga_top = [n for c, n in [("Macro F1 mean", "*macro F1* uji"), ("mAP mean", "mAP")]
-                        if RING[c].max() == TERBAIK[c]]
-            catatan = (f"lalu terbukti juga memiliki {' dan '.join(juga_top)} tertinggi." if juga_top else
-                       "walaupun pada data uji ada model lain yang sedikit lebih tinggi.")
-            st.markdown(f"""- **Untuk pemakaian biasa**, gunakan bawaan **{MODEL_LABELS[BEST['model']]}
-  {SKEN_PENDEK[TERBAIK['Skenario']].split()[0].replace('S', 'Skenario ')} ⭐**. Model ini dipilih
-  dengan aturan yang ditetapkan sejak awal: rata-rata *macro F1* data **validasi** tertinggi ({pct(TERBAIK['Val Macro F1 mean'])}),
-  {catatan}
-- **Selisih antarmodel kecil** (macro F1 {kom(RING['Macro F1 mean'].min() * 100, 0)}–{kom(RING['Macro F1 mean'].max() * 100, 0)}%),
-  jadi model lain tetap layak dicoba untuk membandingkan hasil.
-- Model yang tampil di aplikasi untuk tiap kombinasi adalah hasil pelatihan (seed) dengan *macro F1* validasi tertinggi.""")
-
-        with t5:
-            st.markdown(f"""#### Pertanyaan umum
-**Kenapa perkiraan sistem berbeda dengan diagnosis mayoritas foto termirip?**
-Keduanya dihitung terpisah: perkiraan berasal dari lapisan klasifikasi model, sedangkan foto termirip berasal dari
-perbandingan ciri gambar. Jika keduanya berbeda, kasus tersebut patut diperiksa lebih teliti.
-
-**Kenapa hasilnya berubah saat model diganti?**
-Setiap model menghasilkan ciri gambar yang berbeda, sehingga urutan foto termirip juga berbeda.
-
-**Apakah foto yang saya unggah disimpan?**
-Tidak. Foto hanya diproses di memori selama halaman dibuka dan tidak disimpan ke arsip.
-
-**Bolehkah mengunggah X-ray orang dewasa atau gambar lain?**
-Sistem tetap akan menampilkan hasil, tetapi hasilnya **tidak dapat dipercaya**, karena model hanya dilatih dengan X-ray
-dada anak usia 1–5 tahun tampak depan.
-
-**Kenapa aplikasi lambat saat pertama dibuka atau saat ganti model?**
-Model perlu dimuat dulu ke memori server, biasanya beberapa detik. Jika aplikasi lama tidak dibuka, server "tidur" dan
-butuh 1–3 menit untuk menyala lagi.
-
-#### Batasan sistem
-- Membedakan **pneumonia bakteri dan virus** masih sulit: *F1* kelas virus hanya {rentang('Virus')} pada
-  {len(TERSEDIA)} model, karena pola keduanya pada X-ray sering mirip. Kelas normal jauh lebih mudah dikenali
-  (*F1* {rentang('Normal')}).
-- Data berasal dari **satu rumah sakit** (Guangzhou Women and Children's Medical Center), sehingga hasil pada X-ray dari
-  alat atau rumah sakit lain bisa berbeda.
-- Sistem **tidak menolak** gambar yang bukan X-ray dada; pengguna harus memastikan sendiri foto yang diunggah sesuai.
-- Hasil hanya sebagai **pembanding kasus**; keputusan diagnosis tetap di tangan dokter.""")
-
-
-# ================================================================ halaman: tentang
-def halaman_tentang():
-    topbar("Tentang sistem", "Judul penelitian, cara kerja, dan sumber")
-    petunjuk("""Halaman ini berisi **judul penelitian**, **cara kerja sistem** dalam 4 langkah, dan **sumber utama**
-(dataset, referensi, dan model). Tidak ada yang perlu diisi. Untuk langkah memakai aplikasi, buka menu
-**Panduan penggunaan**.""")
-    st.markdown(f"""<div class="hero"><div class="hero-teks"><p>Final project Temu Kembali Citra, Informatika UMM</p>
-<h1>Temu Kembali Citra X-Ray Dada Berbasis Konten untuk Pendukung Diagnosis Pneumonia Bakteri dan Virus pada Anak
-Menggunakan Fine-Tuning CNN dan Relevance Feedback</h1></div>
-<img class="hero-gambar" src="{KLINIK_URI}" alt="Maskot paru-paru memeriksa foto X-ray"></div>""", unsafe_allow_html=True)
-    c = st.columns(2)
-    with card(c[0], "rose"):
-        st.markdown("""**Cara kerja**
-1. X-ray diubah ukurannya menjadi 224×224 piksel.
-2. Model CNN yang sudah dilatih ulang mengambil ciri gambar menjadi deretan angka.
-3. Angka itu dibandingkan dengan seluruh arsip (cosine similarity), lalu kasus termirip ditampilkan.
-4. Foto yang ditandai cocok dipakai untuk memperbaiki pencarian (algoritma Rocchio).""")
-    with card(c[1], "gold"):
-        st.markdown("""**Sumber utama**
-- Dataset: Kermany dkk., *Cell*, 2018
-- Referensi utama: Saranya & Chinnadurai, *Scientific Reports*, 2025
-- Pembanding 3 kelas: Benmalek dkk., *Research on Biomedical Engineering*, 2025
-- Model: MobileNetV2 (2018), EfficientNet (2019), DenseNet (2017)""")
-    st.warning("Sistem ini adalah alat bantu pembanding kasus, bukan pengganti diagnosis dokter.")
-
-
 {"dashboard": halaman_dashboard, "cari": halaman_cari, "batch": halaman_batch, "model": halaman_model,
- "performa": halaman_performa, "skenario": halaman_skenario, "umpan": halaman_umpan, "dataset": halaman_dataset,
- "panduan": halaman_panduan, "tentang": halaman_tentang}[st.session_state.page]()
+ "performa": halaman_performa, "skenario": halaman_skenario, "umpan": halaman_umpan, "dataset": halaman_dataset}[st.session_state.page]()
