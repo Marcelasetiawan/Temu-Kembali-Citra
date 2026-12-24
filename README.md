@@ -108,10 +108,10 @@ atau **Langsung cari kasus mirip** untuk langsung ke halaman pencarian.
 
 ![Halaman pembuka](docs/tampilan/00_halaman_pembuka.jpg)
 
-Setelah masuk, menu ada di samping kiri dan dikelompokkan menjadi **Utama, Pengujian, Model, Data,** dan **Bantuan**. Setiap kelompok
-bisa dilipat lewat tanda panah di samping namanya. Di bagian atas setiap halaman ada kotak merah
+Setelah masuk, menu ada di samping kiri dan dikelompokkan menjadi **Utama, Pengujian, Model,** dan **Data** (8 menu).
+Setiap kelompok bisa dilipat lewat tanda panah di samping namanya. Di bagian atas setiap halaman ada kotak kuning
 **"Cara memakai halaman ini"** yang berisi petunjuk singkat. Kotak **Model aktif** di bawah menu menunjukkan model
-yang sedang dipakai.
+yang sedang dipakai, dan tombol **Kembali ke pembuka** di paling bawah membuka lagi halaman pembuka.
 
 ### 4.1 Utama › Dashboard
 
@@ -137,7 +137,7 @@ Halaman utama untuk mencari kasus mirip dari **satu** X-ray.
 | **1 · X-ray** | Pilih **Pilih contoh foto** (12 X-ray data uji, diagnosis aslinya ikut ditampilkan) atau **Unggah file sendiri** (JPG/JPEG/PNG, X-ray dada anak tampak depan). |
 | **Model** | Pilih model CNN dan skenario. Bawaan: model terbaik ⭐ (DenseNet121 Skenario 3). Kesembilan kombinasi bisa dipilih; mengganti model memulai pencarian baru. |
 | **Pengaturan** | Jumlah foto yang ditampilkan (5–20) dan bobot Rocchio α, β, γ. Sebaiknya biarkan nilai bawaan. |
-| **2 · Perkiraan sistem** | X-ray setelah pra-proses, persentase keyakinan model untuk tiap kelas, dan berapa dari kasus termirip yang diagnosisnya sama. |
+| **2 · Perkiraan sistem** | X-ray yang dicari, persentase keyakinan model untuk tiap kelas, jumlah diagnosis Normal/Bakteri/Virus di antara kasus termirip, kemiripan tertinggi, dan berapa kasus termirip yang diagnosisnya sama dengan perkiraan. |
 | **3 · Kasus paling mirip** | Foto dari arsip, urut dari yang paling mirip, lengkap dengan diagnosis dan nilai kemiripan (mendekati 1 = sangat mirip). |
 | **Cocok ✓** | Centang foto yang menurut Anda sesuai. Foto yang tidak dicentang dianggap tidak cocok. |
 | **Cari ulang dengan umpan balik** | Menjalankan Rocchio lalu mencari ulang. Bisa diulang beberapa putaran; jumlah putaran tampil di judul kotak 3. |
@@ -152,8 +152,10 @@ Memeriksa **beberapa** X-ray sekaligus dan mengunduh hasilnya.
 1. Pilih **12 contoh data uji** atau **Unggah beberapa file** (maksimal 30 X-ray; tahan Ctrl untuk memilih banyak file).
 2. Pilih model bila perlu, lalu klik **Proses**.
 3. Tabel hasil berisi untuk setiap foto: gambar kecil, nama file, **perkiraan sistem** dan keyakinannya,
-   **diagnosis mayoritas dari 10 kasus termirip**, dan **kemiripan tertinggi**. Untuk contoh data uji ada juga
-   **diagnosis asli** dan kolom **sesuai?** (✓/✗).
+   **diagnosis mayoritas dari 10 kasus termirip**, dan **kemiripan tertinggi**. Kolom **diagnosis asli** dan
+   **sesuai?** (✓/✗) muncul untuk contoh data uji, atau untuk file unggahan yang namanya memuat kata `normal`,
+   `bakteri`/`bacteria`, atau `virus` (misalnya `bakteri_3.jpeg`). Jika tidak ada satu pun file yang diketahui
+   diagnosisnya, kedua kolom itu disembunyikan.
 4. Kotak di atas tabel merangkum jumlah perkiraan per kelas dan jumlah tebakan yang sesuai.
 5. Klik **Unduh hasil (CSV)** untuk menyimpan tabel.
 
@@ -223,20 +225,6 @@ Ringkasan data dan setiap tahap pengolahan.
 - **Galeri visualisasi** (7 tab): contoh dataset dan distribusi kelas, efek CLAHE, rancangan penelitian, arsitektur
   3 model, kurva pelatihan, confusion matrix, dan contoh hasil temu kembali.
 
-### 4.9 Bantuan › Panduan penggunaan
-
-![Panduan penggunaan](docs/tampilan/09_panduan.jpg)
-
-Lima tab: **Mulai cepat** (4 langkah mencari kasus mirip), **Langkah per menu**, **Arti angka & istilah**
-(kemiripan, macro F1, P@10, mAP, skenario, seed, Rocchio), **Memilih model** (tabel 9 model), dan
-**Pertanyaan umum & batasan**.
-
-### 4.10 Bantuan › Tentang sistem
-
-Judul penelitian, cara kerja sistem dalam 4 langkah, dan sumber utama (dataset, referensi, model).
-
-![Tentang sistem](docs/tampilan/10_tentang.jpg)
-
 ## 5. Struktur folder
 
 ```
@@ -244,7 +232,7 @@ Judul penelitian, cara kerja sistem dalam 4 langkah, dan sumber utama (dataset, 
 ├── requirements.txt           library untuk dashboard (PyTorch CPU; dipakai Streamlit Cloud)
 ├── requirements-gpu.txt       library untuk menjalankan notebook dengan GPU (PyTorch CUDA 12.4)
 ├── .streamlit/config.toml     tema warna dan pengaturan server Streamlit
-├── assets/                    logo aplikasi (logo.svg dan logo.png)
+├── assets/                    tampilan aplikasi: gaya.css, pembuka.css, maskot dan motif latar (svg/png)
 ├── codeocean/                 kode penelitian (notebook) dan hasilnya; juga isi capsule Code Ocean
 │   ├── code/
 │   │   ├── 00_Fungsi_Bersama.ipynb             pengaturan dan semua fungsi (model, pelatihan, evaluasi, Rocchio)
