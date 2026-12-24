@@ -359,8 +359,9 @@ def baris_kartu(kartu, kolom=4):
 
 def minis(items):
     """Kotak angka kecil: daftar (label, nilai, catatan)."""
-    # nilai berupa kata panjang (mis. nama model) memakai huruf lebih kecil agar tidak terpotong di kotak sempit
-    html = "".join(f'<div class="mini"><span>{a}</span><b{" class=panjang" if len(str(b)) > 8 else ""}>{b}</b>'
+    # nilai berupa satu kata panjang (mis. nama model) memakai huruf lebih kecil agar tidak terpotong di kotak sempit
+    panjang = lambda v: any(len(kata) > 8 for kata in str(v).split())
+    html = "".join(f'<div class="mini"><span>{a}</span><b{" class=panjang" if panjang(b) else ""}>{b}</b>'
                    + (f"<i>{c}</i>" if c else "") + "</div>" for a, b, c in items)
     st.markdown(f'<div class="minis">{html}</div>', unsafe_allow_html=True)
 
